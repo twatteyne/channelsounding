@@ -1,4 +1,0 @@
-pandas
-pyserial
-matplotlib
-numpy
