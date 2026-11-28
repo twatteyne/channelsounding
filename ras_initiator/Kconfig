@@ -38,6 +38,20 @@ config SAMPLE_RAS_INITIATOR_STEP_MODE_3
 
 endchoice
 
+config SAMPLE_RAS_INITIATOR_CSV_IQ_OUTPUT
+	bool "Print raw tone data as CSV"
+	default y
+	help
+	  Print one CSV line per tone (mode 2 / mode 3 steps) on the console:
+	  initiator_quality;reflector_quality;channel;antenna;
+	  initiator_I;initiator_Q;reflector_I;reflector_Q
+	  All tones are printed, before the quality filtering applied for
+	  distance estimation.
+
+# Large log buffer so CSV lines are not dropped (about 75 lines per procedure).
+config LOG_BUFFER_SIZE
+	default 16384 if SAMPLE_RAS_INITIATOR_CSV_IQ_OUTPUT
+
 endmenu
 
 source "Kconfig.zephyr"

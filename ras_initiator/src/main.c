@@ -204,6 +204,19 @@ static void extract_pcts(cs_de_report_t *p_report, uint8_t channel_index,
 			return;
 		}
 
+		if (IS_ENABLED(CONFIG_SAMPLE_RAS_INITIATOR_CSV_IQ_OUTPUT)) {
+			struct bt_le_cs_iq_sample l =
+				bt_le_cs_parse_pct(local_tone_info[tone_index].phase_correction_term);
+			struct bt_le_cs_iq_sample r =
+				bt_le_cs_parse_pct(remote_tone_info[tone_index].phase_correction_term);
+
+			printk("%u;%u;%u;%d;%d;%d;%d;%d\n",
+			       local_tone_info[tone_index].quality_indicator,
+			       remote_tone_info[tone_index].quality_indicator,
+			       channel_index + CHANNEL_INDEX_OFFSET, antenna_path,
+			       l.i, l.q, r.i, r.q);
+		}
+
 		if (local_tone_info[tone_index].quality_indicator !=
 			    BT_HCI_LE_CS_TONE_QUALITY_HIGH ||
 		    remote_tone_info[tone_index].quality_indicator !=
@@ -806,6 +819,11 @@ int main(void)
 	int err;
 
 	LOG_INF("Starting Channel Sounding Initiator Sample");
+
+	if (IS_ENABLED(CONFIG_SAMPLE_RAS_INITIATOR_CSV_IQ_OUTPUT)) {
+		printk("initiator_quality;reflector_quality;channel;antenna;"
+		       "initiator_I;initiator_Q;reflector_I;reflector_Q\n");
+	}
 
 	dk_leds_init();
 
