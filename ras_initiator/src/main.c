@@ -209,7 +209,8 @@ static void extract_pcts(cs_de_report_t *p_report, uint8_t channel_index,
 				bt_le_cs_parse_pct(local_tone_info[tone_index].phase_correction_term);
 			struct bt_le_cs_iq_sample r =
 				bt_le_cs_parse_pct(remote_tone_info[tone_index].phase_correction_term);
-
+			
+			
 			printk("%u;%u;%u;%d;%d;%d;%d;%d\n",
 			       local_tone_info[tone_index].quality_indicator,
 			       remote_tone_info[tone_index].quality_indicator,
@@ -449,6 +450,8 @@ static void subevent_result_cb(struct bt_conn *conn, struct bt_conn_le_cs_subeve
 		net_buf_simple_reset(&latest_local_steps);
 		k_sem_give(&sem_local_steps);
 	}
+
+	//printk("Nb steps reported %d \n", result->header.num_steps_reported);
 }
 
 static void ranging_data_ready_cb(struct bt_conn *conn, uint16_t ranging_counter)
@@ -805,9 +808,13 @@ static void distance_estimates_print(uint8_t ap)
 		ap, (double)distance_on_ap.ifft, (double)distance_on_ap.phase_slope);
 #elif defined(CONFIG_SAMPLE_RAS_INITIATOR_STEP_MODE_2_SUB_MODE_1) || \
 	defined(CONFIG_SAMPLE_RAS_INITIATOR_STEP_MODE_3)
+	
+	double diff = (double)distance_on_ap.ifft; //- 0.5;
+	double ifft_d = MAX(0, diff);
+
 	LOG_INF("Latest distance estimates on antenna path %u: ifft: %.2f, phase_slope: %.2f, rtt: "
 		"%.2f meters",
-		ap, (double)distance_on_ap.ifft, (double)distance_on_ap.phase_slope,
+		ap, ifft_d , (double)distance_on_ap.phase_slope,
 		(double)distance_on_ap.rtt);
 #else
 	BUILD_ASSERT(false, "Invalid ranging mode");
