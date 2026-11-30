@@ -1,0 +1,6 @@
+filename,distance(mm)
+outdoor/1_meter.csv,1000
+outdoor/2_meter.csv,2000
+outdoor/10_meter.csv,10000
+outdoor/15_meter.csv,15000
+outdoor/20_meter.csv,20000

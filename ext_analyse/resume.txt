@@ -1,0 +1,61 @@
+J'ai fait les 5 analyses, une par notebook, dans le nouveau dossier projet_thomas/ext_analyse/. Les 5 notebooks s'exécutent sans erreur et chaque figure a son interprétation.
+
+À savoir avant de lire les résultats :
+- Fichiers tronqués : les .log s'arrêtent vers 1 000 lignes. Il ne reste que 12 à 14 procédures par distance en 72 et 64 canaux, et 26 en 36 canaux. La stabilité n'est donc vérifiée que sur 1 à 3 secondes.
+- Configurations différentes : d'après l'historique git, les séries 72 et 64 canaux contenaient encore des steps RTT (environ 3 + 72 + 21 steps). Seule la série 36 canaux était en mode 2 pur (39 steps).
+- Phase slope inutilisable en 36 canaux : il vaut toujours 0. Le calcul Nordic multiplie chaque canal par son voisin immédiat, qui est absent quand on garde un canal sur deux. Calculer la pente sur des canaux espacés de 2 MHz corrige le problème.
+
+1. Erreurs Nordic (1_erreurs_nordic_72_64_36.ipynb)
+- Stabilité : bonne. L'IFFT varie de 1 à 7 cm d'une procédure à l'autre, sans dérive, jusqu'à 20 m. C'est dix fois mieux que les XIAO.
+- Biais de l'IFFT : un décalage constant de +0,6 à +1,2 m, sans erreur d'échelle (gain 1,00).
+- Biais du phase slope : il surestime de plus en plus avec la distance, jusqu'à +8,5 m à 20 m en 72 canaux.
+- Biais du RTT : un décalage d'environ +9 m.
+- Pour s'approcher de la distance réelle : utiliser l'IFFT et retirer le décalage mesuré à 1 m. L'erreur médiane tombe à 5-11 cm, et 90 % des erreurs restent sous 0,35 m.
+- Nombre de canaux contre session : réduire les mêmes procédures 72 canaux à 64 ou 36 canaux ne change pas l'IFFT. Les écarts de 0,2 à 0,5 m entre séries viennent donc des sessions de mesure (cartes repositionnées), pas du nombre de canaux.
+
+2. Précision, temps, énergie (2_precision_temps_energie.ipynb)
+- Précision : en extérieur, elle ne baisse pas de 72 à 18 canaux tant que toute la bande est gardée. Elle se dégrade dans quatre cas :
+  - la bande rétrécit ;
+  - il y a du multitrajet (vérifié sur le jeu belge intérieur) ;
+  - la distance dépasse la portée sans ambiguïté (75 m en 36 canaux) ;
+  - il reste moins de 15 canaux, où le calcul Nordic ne rend plus aucune distance.
+- Temps mesuré (votre méthode) : 100 ms entre procédures en 36 canaux, 192 ms en 64 canaux. Mais la radio tourne au même rythme dans les deux cas : une procédure toutes les 100 ms.
+  - L'écart vient de l'impression des tonalités sur l'UART : environ 2,25 ms par ligne, soit 144 ms par procédure en 64 canaux. C'est plus que la période, donc une procédure sur deux est perdue.
+  - Le gain de temps observé est un effet du firmware de test, pas du Channel Sounding.
+- Durée radio théorique : 5,5 ms en 36 canaux contre 10,2 ms en 72, sans RTT. J'ai pris les formules de durée des steps dans la spécification Bluetooth Core 6.0, à vérifier avant de citer ces chiffres.
+- Énergie radio estimée (fiche technique nRF54L15) : environ 68 µJ par procédure en 36 canaux contre 125 µJ en 72. L'impression UART coûterait 5 à 9 fois plus que la radio.
+- Ce qu'il faut pour mesurer l'énergie :
+  - un Power Profiler Kit II (ou Otii, Joulescope) et la mesure de courant isolée du DK ;
+  - les deux cartes, initiateur et réflecteur, mesurées séparément ;
+  - un GPIO de synchronisation par procédure ;
+  - les logs UART désactivés ;
+  - les mêmes réglages pour toutes les configurations.
+
+  Les pistes à explorer sont détaillées en section 2.7 du notebook.
+
+3. CSV et comparaison au jeu belge (3_csv_et_comparaison_belges.ipynb)
+- 312 procédures sont exportées dans csv/<config>/outdoor/.
+- Chaque ligne contient les 72, 64 ou 36 tonalités. Les 3 steps de mode 0 ne sont pas exportés : ils ne portent pas de mesure de phase, et le jeu belge ne les contient pas non plus.
+- Nos mesures reproduisent l'extérieur belge : même gain de 1,00, même dispersion de 4 cm, décalage du même ordre (environ 0,9 m pour eux). Ce décalage serait propre au modèle de carte DK.
+
+4. Analyses du papier (4_analyses_papier.ipynb)
+- En brut : 100 % des mesures FFT et IFFT sont sous 2 m, contre 86 % et 92 % dans le papier (qui va jusqu'à 72 m).
+- Après retrait du décalage : 100 % des mesures sont sous 0,3 m.
+- MUSIC : il échoue à 15 et 20 m parce que sa recherche s'arrête à 12 m avec les réglages du papier. Avec une recherche étendue à 30 m, il rejoint la FFT.
+- Tableau 1 (moins de canaux) : peu d'effet en extérieur. Les résultats du papier refléteraient surtout le multitrajet intérieur.
+
+5. 160 steps contre 75 (5_160_vs_75_steps.ipynb)
+- Les 72 premiers steps couvrent déjà les 72 canaux : les suivants ne sont que des répétitions.
+- Coût : environ ×2,1 en temps et en énergie, et la procédure ne tient plus dans le sous-événement de 16 ms.
+- En extérieur : aucun gain de précision.
+- En intérieur : la dispersion baisse d'un facteur 1,5 à 2,5, mais le biais reste.
+- Avec le calcul Nordic actuel, c'est pire : il moyenne les I/Q de chaque côté avant de les multiplier, ce qui fait passer la dispersion de l'IFFT de 0,04 à 0,44 m.
+- Recommandation provisoire : rester à 75 steps et combiner plusieurs procédures plutôt que d'allonger chacune.
+
+J'ai modifié xiao_analyse/xiao_cs.py : l'estimateur Slope du papier se trompait au-delà de 15 m en 36 canaux. Les résultats XIAO déjà calculés ne sont pas touchés. Le fichier 36 canaux « with_time_ref » ne sert qu'à l'analyse du temps, faute de distance dans son nom. La liste des fichiers est dans ext_analyse/README.md.
+
+Sources :
+- Silicon Labs – Bluetooth LE Channel Sounding Fundamentals
+- MathWorks – Channel Sounding et PBR
+- Nordic – LE Channel Sounding (SoftDevice Controller)
+- Fiche technique nRF54L15 v1.0, § 11.1.2 (copie locale dans references/)
