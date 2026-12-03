@@ -86,6 +86,10 @@ static struct distance_estimate_buffer distance_estimate_buffers[MAX_AP];
 
 static struct bt_conn_le_cs_config cs_config;
 
+/* TX power selected by the controller for CS procedures (dBm), valid once enabled. */
+#define CS_TX_POWER_UNKNOWN INT8_MAX
+static int8_t cs_selected_tx_power = CS_TX_POWER_UNKNOWN;
+
 static uint16_t m_n_iqs[CONFIG_BT_RAS_MAX_ANTENNA_PATHS][CS_DE_NUM_CHANNELS];
 static cs_de_report_t m_cs_de_report;
 
@@ -680,6 +684,7 @@ static void procedure_enable_cb(struct bt_conn *conn,
 
 	if (status == BT_HCI_ERR_SUCCESS) {
 		if (params->state == 1) {
+			cs_selected_tx_power = params->selected_tx_power;
 			LOG_INF("CS procedures enabled:\n"
 				" - config ID: %u\n"
 				" - antenna configuration index: %u\n"
