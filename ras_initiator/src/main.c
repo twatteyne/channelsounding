@@ -451,7 +451,7 @@ static void subevent_result_cb(struct bt_conn *conn, struct bt_conn_le_cs_subeve
 		k_sem_give(&sem_local_steps);
 	}
 
-	//printk("Nb steps reported %d \n", result->header.num_steps_reported);
+	printk("Nb steps reported %d \n", result->header.num_steps_reported);
 }
 
 static void ranging_data_ready_cb(struct bt_conn *conn, uint16_t ranging_counter)
