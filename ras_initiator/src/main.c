@@ -54,6 +54,7 @@ BUILD_ASSERT(false, "Invalid ranging mode");
 	 (BT_RAS_MAX_STEPS_PER_PROCEDURE * BT_RAS_MAX_STEP_DATA_LEN))
 
 #define CHANNEL_INDEX_OFFSET (2)
+#define CS_STEP_MODE_0 (0x0)
 #define TONE_QI_OK_TONE_COUNT_THRESHOLD (15)
 
 static K_SEM_DEFINE(sem_remote_capabilities_obtained, 0, 1);
@@ -89,6 +90,34 @@ static struct bt_conn_le_cs_config cs_config;
 /* TX power selected by the controller for CS procedures (dBm), valid once enabled. */
 #define CS_TX_POWER_UNKNOWN INT8_MAX
 static int8_t cs_selected_tx_power = CS_TX_POWER_UNKNOWN;
+
+/* Packet RSSI (dBm) of the mode 0 / mode 1 steps of one procedure.
+ * local: measured by the initiator (signal from the reflector),
+ * peer: measured by the reflector (signal from the initiator), received over RAS.
+ */
+struct rssi_acc {
+	int32_t sum;
+	uint16_t count;
+};
+
+static struct rssi_acc rssi_local;
+static struct rssi_acc rssi_peer;
+
+static void rssi_acc_reset(void)
+{
+	rssi_local = (struct rssi_acc){0};
+	rssi_peer = (struct rssi_acc){0};
+}
+
+static void rssi_acc_add(struct rssi_acc *acc, uint8_t packet_rssi)
+{
+	if (packet_rssi == BT_HCI_LE_CS_PACKET_RSSI_NOT_AVAILABLE) {
+		return;
+	}
+	/* Packet_RSSI is a signed 8-bit value in dBm. */
+	acc->sum += (int8_t)packet_rssi;
+	acc->count++;
+}
 
 static uint16_t m_n_iqs[CONFIG_BT_RAS_MAX_ANTENNA_PATHS][CS_DE_NUM_CHANNELS];
 static cs_de_report_t m_cs_de_report;
@@ -297,7 +326,18 @@ static bool process_step_data(struct bt_le_cs_subevent_step *local_step,
 {
 	cs_de_report_t *p_report = (cs_de_report_t *)user_data;
 
-	if (local_step->mode == BT_HCI_OP_LE_CS_MAIN_MODE_2) {
+	if (local_step->mode == CS_STEP_MODE_0) {
+		/* Initiator role: local data uses the mode 0 initiator format,
+		 * peer data the mode 0 reflector format.
+		 */
+		const struct bt_hci_le_cs_step_data_mode_0_initiator *local_step_data =
+			(const struct bt_hci_le_cs_step_data_mode_0_initiator *)local_step->data;
+		const struct bt_hci_le_cs_step_data_mode_0_reflector *peer_step_data =
+			(const struct bt_hci_le_cs_step_data_mode_0_reflector *)peer_step->data;
+
+		rssi_acc_add(&rssi_local, local_step_data->packet_rssi);
+		rssi_acc_add(&rssi_peer, peer_step_data->packet_rssi);
+	} else if (local_step->mode == BT_HCI_OP_LE_CS_MAIN_MODE_2) {
 		struct bt_hci_le_cs_step_data_mode_2 *local_step_data =
 			(struct bt_hci_le_cs_step_data_mode_2 *)local_step->data;
 		struct bt_hci_le_cs_step_data_mode_2 *peer_step_data =
@@ -312,6 +352,8 @@ static bool process_step_data(struct bt_le_cs_subevent_step *local_step,
 		struct bt_hci_le_cs_step_data_mode_1 *peer_step_data =
 			(struct bt_hci_le_cs_step_data_mode_1 *)peer_step->data;
 
+		rssi_acc_add(&rssi_local, local_step_data->packet_rssi);
+		rssi_acc_add(&rssi_peer, peer_step_data->packet_rssi);
 		extract_rtt_timings(p_report, local_step_data, peer_step_data);
 	} else if (local_step->mode == BT_HCI_OP_LE_CS_MAIN_MODE_3) {
 		struct bt_hci_le_cs_step_data_mode_3 *local_step_data =
@@ -323,6 +365,8 @@ static bool process_step_data(struct bt_le_cs_subevent_step *local_step,
 			     local_step_data->antenna_permutation_index, local_step_data->tone_info,
 			     peer_step_data->tone_info);
 
+		rssi_acc_add(&rssi_local, local_step_data->packet_rssi);
+		rssi_acc_add(&rssi_peer, peer_step_data->packet_rssi);
 		extract_rtt_timings(p_report,
 				    (struct bt_hci_le_cs_step_data_mode_1 *)local_step_data,
 				    (struct bt_hci_le_cs_step_data_mode_1 *)peer_step_data);
@@ -366,6 +410,7 @@ static void ranging_data_cb(struct bt_conn *conn, uint16_t ranging_counter, int 
 
 	memset(&m_cs_de_report, 0x0, sizeof(cs_de_report_t));
 	memset(m_n_iqs, 0, sizeof(m_n_iqs));
+	rssi_acc_reset();
 
 	bt_ras_rreq_rd_subevent_data_parse(&latest_peer_steps, &latest_local_steps, cs_config.role,
 					   process_ranging_header, NULL, process_step_data,
