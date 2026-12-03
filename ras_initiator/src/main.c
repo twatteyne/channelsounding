@@ -119,6 +119,23 @@ static void rssi_acc_add(struct rssi_acc *acc, uint8_t packet_rssi)
 	acc->count++;
 }
 
+static float rssi_acc_mean(const struct rssi_acc *acc)
+{
+	return acc->count ? (float)acc->sum / acc->count : NAN;
+}
+
+static void print_power_report(uint16_t ranging_counter)
+{
+	float tx_power = (cs_selected_tx_power == CS_TX_POWER_UNKNOWN) ?
+				 NAN : (float)cs_selected_tx_power;
+	float rssi_init = rssi_acc_mean(&rssi_local);
+	float rssi_refl = rssi_acc_mean(&rssi_peer);
+
+	printk("PWR;%u;%.0f;%.1f;%.1f;%.1f;%u;%u\n", ranging_counter, (double)tx_power,
+	       (double)rssi_init, (double)rssi_refl, (double)(tx_power - rssi_refl),
+	       rssi_local.count, rssi_peer.count);
+}
+
 static uint16_t m_n_iqs[CONFIG_BT_RAS_MAX_ANTENNA_PATHS][CS_DE_NUM_CHANNELS];
 static cs_de_report_t m_cs_de_report;
 
@@ -415,6 +432,10 @@ static void ranging_data_cb(struct bt_conn *conn, uint16_t ranging_counter, int 
 	bt_ras_rreq_rd_subevent_data_parse(&latest_peer_steps, &latest_local_steps, cs_config.role,
 					   process_ranging_header, NULL, process_step_data,
 					   &m_cs_de_report);
+
+	if (IS_ENABLED(CONFIG_SAMPLE_RAS_INITIATOR_POWER_OUTPUT)) {
+		print_power_report(ranging_counter);
+	}
 
 	for (uint8_t ap = 0; ap < m_cs_de_report.n_ap; ap++) {
 		m_cs_de_report.distance_estimates[ap].ifft = NAN;
