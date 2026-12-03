@@ -30,6 +30,13 @@ static K_SEM_DEFINE(sem_config, 0, 1);
 
 static struct bt_conn *connection;
 
+#define CS_TX_POWER_UNKNOWN INT8_MIN
+
+/* CS TX power (dBm) selected by the reflector controller, from the
+ * LE CS Procedure Enable Complete event.
+ */
+static int8_t cs_selected_tx_power = CS_TX_POWER_UNKNOWN;
+
 static const struct bt_data ad[] = {
 	BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
 	BT_DATA_BYTES(BT_DATA_UUID16_ALL, BT_UUID_16_ENCODE(BT_UUID_RANGING_SERVICE_VAL)),
@@ -161,6 +168,7 @@ static void procedure_enable_cb(struct bt_conn *conn,
 
 	if (status == BT_HCI_ERR_SUCCESS) {
 		if (params->state == 1) {
+			cs_selected_tx_power = params->selected_tx_power;
 			LOG_INF("CS procedures enabled:\n"
 				" - config ID: %u\n"
 				" - antenna configuration index: %u\n"
@@ -178,12 +186,33 @@ static void procedure_enable_cb(struct bt_conn *conn,
 				params->event_interval, params->procedure_interval,
 				params->procedure_count, params->max_procedure_len);
 		} else {
+			cs_selected_tx_power = CS_TX_POWER_UNKNOWN;
 			LOG_INF("CS procedures disabled.");
 		}
 	} else {
 		LOG_WRN("CS procedures enable failed. (HCI status 0x%02x)", status);
 	}
 }
+
+/* Called by the RAS responder once a complete procedure is stored.
+ * Prints one line per procedure:
+ *   PWR_REFL;ranging_counter;tx_power_dbm
+ * ranging_counter matches the counter of the initiator PWR; lines.
+ */
+static void new_ranging_data_cb(struct bt_conn *conn, uint16_t ranging_counter)
+{
+	ARG_UNUSED(conn);
+
+	if (cs_selected_tx_power == CS_TX_POWER_UNKNOWN) {
+		printk("PWR_REFL;%u;nan\n", ranging_counter);
+	} else {
+		printk("PWR_REFL;%u;%d\n", ranging_counter, cs_selected_tx_power);
+	}
+}
+
+static struct bt_ras_rd_buffer_cb rd_buffer_cb = {
+	.new_ranging_data_received = new_ranging_data_cb,
+};
 
 BT_CONN_CB_DEFINE(conn_cb) = {
 	.connected = connected_cb,
@@ -201,6 +230,8 @@ int main(void)
 	LOG_INF("Starting Channel Sounding Reflector Sample");
 
 	dk_leds_init();
+
+	bt_ras_rd_buffer_cb_register(&rd_buffer_cb);
 
 	err = bt_enable(NULL);
 	if (err) {
