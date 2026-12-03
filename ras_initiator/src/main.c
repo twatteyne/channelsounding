@@ -9,6 +9,7 @@
  */
 
 #include <math.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <zephyr/kernel.h>
 #include <zephyr/types.h>
@@ -952,6 +953,28 @@ int main(void)
 	cs_config_get(&config_params);
 
 	bt_le_cs_set_valid_chmap_bits(config_params.channel_map);
+
+	/* Keep every other valid channel: 72 -> 36 channels. 
+	uint8_t valid_channel_count = 0;
+	uint8_t kept_channel_count = 0;
+
+	for (uint8_t ch = 0; ch < 80; ch++) {
+		if (!BT_LE_CS_CHANNEL_BIT_GET(config_params.channel_map, ch)) {
+			continue;
+		}
+
+		if ((valid_channel_count % 2) != 0) {
+			BT_LE_CS_CHANNEL_BIT_SET_VAL(config_params.channel_map, ch, 0);
+		} else {
+			kept_channel_count++;
+		}
+		valid_channel_count++;
+	}
+
+	LOG_INF("CS channel map: %u valid channels, %u kept", valid_channel_count,
+		kept_channel_count);
+
+	*/
 
 	err = bt_le_cs_create_config(connection, &config_params,
 				     BT_LE_CS_CREATE_CONFIG_CONTEXT_LOCAL_AND_REMOTE);
