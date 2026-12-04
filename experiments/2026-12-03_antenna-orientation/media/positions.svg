@@ -80,16 +80,16 @@
   <g transform="translate(650,80)">
     <rect x="0" y="0" width="290" height="340" rx="8" fill="#f7f7f7" stroke="#e6e6e6"/>
     <text x="16" y="28" font-size="15" font-weight="bold" fill="#191919">Position 3 — parallèle inversé  | |</text>
-    <text x="16" y="48" font-size="12" fill="#666666">Cartes debout sur la tranche,</text>
-    <text x="16" y="64" font-size="12" fill="#666666">faces arrière en vis-à-vis,</text>
-    <text x="16" y="80" font-size="12" fill="#666666">antennes aux extrémités opposées</text>
+    <text x="16" y="48" font-size="12" fill="#666666">Symétrique de la position 1 : chaque</text>
+    <text x="16" y="64" font-size="12" fill="#666666">carte tournée de 180° sur elle-même,</text>
+    <text x="16" y="80" font-size="12" fill="#666666">faces arrière en vis-à-vis, antennes à droite</text>
 
-    <!-- board A: components on its upper (outer) side, antenna left -->
+    <!-- board A: components on its upper (outer) side, antenna right -->
     <g transform="translate(35,120)">
       <use href="#edge-board"/>
-      <rect x="0" y="0" width="40" height="12" rx="2" fill="url(#ant)"/>
-      <rect x="205" y="0" width="15" height="12" fill="#9c9c9c"/>
-      <g fill="#191919"><rect x="80" y="-6" width="60" height="6"/><rect x="150" y="-6" width="14" height="6"/></g>
+      <rect x="180" y="0" width="40" height="12" rx="2" fill="url(#ant)"/>
+      <rect x="0" y="0" width="15" height="12" fill="#9c9c9c"/>
+      <g fill="#191919"><rect x="80" y="-6" width="60" height="6"/><rect x="56" y="-6" width="14" height="6"/></g>
     </g>
     <!-- board B: components on its lower (outer) side, antenna right -->
     <g transform="translate(35,280)">
@@ -98,12 +98,12 @@
       <rect x="0" y="0" width="15" height="12" fill="#9c9c9c"/>
       <g fill="#191919"><rect x="80" y="12" width="60" height="6"/><rect x="56" y="12" width="14" height="6"/></g>
     </g>
-    <text x="35" y="104" font-size="11" fill="#191919">ANT</text>
-    <text x="220" y="104" font-size="11" fill="#191919">USB</text>
+    <text x="35" y="104" font-size="11" fill="#191919">USB</text>
+    <text x="230" y="104" font-size="11" fill="#191919">ANT</text>
     <text x="35" y="316" font-size="11" fill="#191919">USB</text>
-    <text x="220" y="316" font-size="11" fill="#191919">ANT</text>
-    <line x1="270" y1="134" x2="270" y2="278" stroke="#191919" stroke-width="1.5" marker-start="url(#arr)" marker-end="url(#arr)"/>
-    <text x="258" y="212" font-size="14" font-style="italic" fill="#191919" text-anchor="end">d</text>
+    <text x="230" y="316" font-size="11" fill="#191919">ANT</text>
+    <line x1="20" y1="134" x2="20" y2="278" stroke="#191919" stroke-width="1.5" marker-start="url(#arr)" marker-end="url(#arr)"/>
+    <text x="28" y="212" font-size="14" font-style="italic" fill="#191919">d</text>
   </g>
 
   <!-- ============ Legend ============ -->
