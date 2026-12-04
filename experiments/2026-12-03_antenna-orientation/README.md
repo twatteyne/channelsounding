@@ -41,7 +41,7 @@ connecteur USB (côté logo NORDIC). La distance `d` est mesurée **carte à car
 | Position | Description | Photo |
 |---|---|---|
 | **1 — parallèle** `\| \|` | Cartes debout sur la tranche, plans parallèles, **faces composants en vis-à-vis**, antennes du **même côté**. | ![position 1](media/photos/position_1.jpg) |
-| **2 — face à face** `_ _` | Cartes à plat dans le même plan, bout à bout, **antennes pointées l'une vers l'autre**. | ![position 2](media/photos/position_2.jpg) |
+| **2 — face à face** `_ _` | Cartes debout sur la tranche, **alignées bout à bout** dans le même plan, **antennes pointées l'une vers l'autre**. | ![position 2](media/photos/position_2.jpg) |
 | **3 — parallèle inversé** `\| \|` | Comme la position 1 mais **faces arrière en vis-à-vis** et **antennes aux extrémités opposées**. | ![position 3](media/photos/position_3.jpg) |
 
 > Les photos de positions ont été prises hors enceinte, pour illustrer l'orientation.
