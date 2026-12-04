@@ -1,0 +1,42 @@
+ true pos       estim median   bias    sd   n  file
+ 0.70   1        ifft   1.56  +0.86  0.01  59  20261203-160946_d070cm_pos1.txt
+ 0.70   1 phase_slope   1.62  +0.92  0.01  59  20261203-160946_d070cm_pos1.txt
+ 0.70   2        ifft   1.54  +0.84  0.01  75  20261203-160522_d070cm_pos2.txt
+ 0.70   2 phase_slope   1.52  +0.82  0.02  75  20261203-160522_d070cm_pos2.txt
+ 0.70   3        ifft   1.43  +0.73  0.01  61  20261203-161341_d070cm_pos3.txt
+ 0.70   3 phase_slope   1.69  +0.99  0.02  61  20261203-161341_d070cm_pos3.txt
+ 0.80   1        ifft   1.46  +0.66  0.02  47  20261203-155529_d080cm_pos1.txt
+ 0.80   1 phase_slope   1.50  +0.70  0.03  47  20261203-155529_d080cm_pos1.txt
+ 0.80   2        ifft   1.44  +0.64  0.01  57  20261203-160303_d080cm_pos2.txt
+ 0.80   2 phase_slope   1.57  +0.77  0.02  57  20261203-160303_d080cm_pos2.txt
+ 0.80   3        ifft   1.76  +0.96  0.00  54  20261203-155832_d080cm_pos3.txt
+ 0.80   3        ifft   1.84  +1.04  0.01  64  20261203-161833_d080cm_pos3.txt
+ 0.80   3 phase_slope   1.81  +1.01  0.01  64  20261203-161833_d080cm_pos3.txt
+ 0.80   3 phase_slope   1.97  +1.17  0.02  54  20261203-155832_d080cm_pos3.txt
+ 0.90   1        ifft   1.76  +0.86  0.04  59  20261203-162103_d090cm_pos1.txt
+ 0.90   1        ifft   1.81  +0.91  0.01  46  20261203-154518_d090cm_pos1.txt
+ 0.90   1 phase_slope   1.91  +1.01  0.03  46  20261203-154518_d090cm_pos1.txt
+ 0.90   1 phase_slope   1.96  +1.06  0.02  59  20261203-162103_d090cm_pos1.txt
+ 0.90   2        ifft   1.46  +0.56  0.13  57  20261203-155126_d090cm_pos2.txt
+ 0.90   2 phase_slope   1.85  +0.95  0.02  57  20261203-155126_d090cm_pos2.txt
+ 0.90   3        ifft   1.48  +0.58  0.01  51  20261203-153927_d090cm_pos3.txt
+ 0.90   3 phase_slope   1.71  +0.81  0.01  51  20261203-153927_d090cm_pos3.txt
+ 1.00   1        ifft   1.67  +0.67  0.03  20  20261203-150236_d100cm_pos1.txt
+ 1.00   1 phase_slope   1.90  +0.90  0.04  20  20261203-150236_d100cm_pos1.txt
+ 1.00   2        ifft   1.89  +0.89  0.02  40  20261203-152131_d100cm_pos2.txt
+ 1.00   2 phase_slope   2.01  +1.01  0.04  40  20261203-152131_d100cm_pos2.txt
+ 1.00   3        ifft   1.60  +0.60  0.03  33  20261203-153111_d100cm_pos3.txt
+ 1.00   3 phase_slope   2.25  +1.25  0.02  33  20261203-153111_d100cm_pos3.txt
+
+Linear fit per position (all files): d_est = a * d_true + b
+      estim  pos      a  b (m) mean bias  rmse
+       ifft    1   0.76  +1.00     +0.79  0.10
+       ifft    2   1.07  +0.67     +0.73  0.14
+       ifft    3   0.01  +1.61     +0.78  0.16
+       ifft  all   0.61  +1.10     +0.77  0.14
+phase_slope    1   1.36  +0.60     +0.92  0.12
+phase_slope    2   1.75  +0.25     +0.89  0.05
+phase_slope    3   1.44  +0.68     +1.05  0.15
+phase_slope  all   1.47  +0.56     +0.95  0.14
+
+-> results/distance_estimate_vs_distance.png

@@ -1,0 +1,30 @@
+Free space : A = -40.20 dBm, n = 2
+Cal. 1 m   : A = -44.02 dBm, n = 2
+Fit (all)  : A = -43.84 dBm, n = 2.60   (leave-one-out used below)
+
+true pos   rssi |    fs cal1m   fit |  ifft phase  file
+0.70   1 -39.50 |  0.92  0.59  0.67 |  1.56  1.62  20261203-160946_d070cm_pos1.txt
+0.70   2 -39.65 |  0.94  0.60  0.69 |  1.54  1.52  20261203-160522_d070cm_pos2.txt
+0.70   3 -40.50 |  1.04  0.67  0.75 |  1.43  1.69  20261203-161341_d070cm_pos3.txt
+0.80   1 -42.42 |  1.29  0.83  0.89 |  1.46  1.50  20261203-155529_d080cm_pos1.txt
+0.80   2 -41.50 |  1.16  0.75  0.81 |  1.44  1.57  20261203-160303_d080cm_pos2.txt
+0.80   3 -41.08 |  1.11  0.71  0.78 |  1.76  1.97  20261203-155832_d080cm_pos3.txt
+0.80   3 -40.35 |  1.02  0.66  0.73 |  1.84  1.81  20261203-161833_d080cm_pos3.txt
+0.90   1 -40.85 |  1.08  0.69  0.76 |  1.81  1.91  20261203-154518_d090cm_pos1.txt
+0.90   1 -40.80 |  1.07  0.69  0.76 |  1.76  1.96  20261203-162103_d090cm_pos1.txt
+0.90   2 -43.20 |  1.41  0.91  0.95 |  1.46  1.85  20261203-155126_d090cm_pos2.txt
+0.90   3 -45.00 |  1.74  1.12  1.15 |  1.48  1.71  20261203-153927_d090cm_pos3.txt
+1.00   1 -42.90 |  1.37  0.88  0.91 |  1.67  1.90  20261203-150236_d100cm_pos1.txt
+1.00   2 -43.50 |  1.46  0.94  0.96 |  1.89  2.01  20261203-152131_d100cm_pos2.txt
+1.00   3 -45.65 |  1.87  1.21  1.27 |  1.60  2.25  20261203-153111_d100cm_pos3.txt
+
+      method   bias   MAE  RMSE   max  (m)
+          fs  +0.40  0.40  0.45  0.87  RSSI espace libre (sans calibration)
+       cal1m  -0.05  0.11  0.13  0.22  RSSI n = 2, calibré à 1 m
+         fit  +0.01  0.09  0.12  0.27  RSSI A et n ajustés (leave-one-out)
+        ifft  +0.77  0.77  0.79  1.04  CS ifft (brut)
+ phase_slope  +0.95  0.95  0.97  1.25  CS phase_slope (brut)
+   ifft-bias  -0.00  0.14  0.15  0.27  CS ifft minus its mean bias (+0.77 m)
+phase_slope-bias  +0.00  0.12  0.15  0.30  CS phase_slope minus its mean bias (+0.95 m)
+
+-> results/rssi_distance_vs_distance.png
