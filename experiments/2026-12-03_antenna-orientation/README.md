@@ -11,7 +11,7 @@ données brutes nécessaires pour :
 | | |
 |---|---|
 | Date | 3 décembre 2026, 15:02 → 16:21 (heure locale, début du premier et du dernier enregistrement) |
-| Opérateurs | Lova RAFANOMEZANTSOA, Alexandre |
+| Opérateurs | Lova RAFANOMEZANTSOA, Ny Hasina VAGNO, Alexandre Douyere |
 | Cartes | 2 × nRF54L15 DK (PCA10156) — une initiatrice, une réflectrice |
 | Firmware | [`ras_initiator`](../../ras_initiator) et [`ras_reflector`](../../ras_reflector), commit `4da736e` |
 | Données | 14 logs série de l'initiateur (5 à 19 s chacun, 20 à 75 procédures traitées) → [`data/`](data) |
