@@ -1,0 +1,71 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+menu "Channel Sounding RAS Initiator sample"
+
+choice SAMPLE_RAS_INITIATOR_STEP_MODE
+	prompt "Channel Sounding Step Modes selection"
+	default SAMPLE_RAS_INITIATOR_STEP_MODE_2_SUB_MODE_1
+
+config SAMPLE_RAS_INITIATOR_STEP_MODE_2_SUB_MODE_1
+	bool "Main: 2, Sub: 1."
+	help
+	  This option enables CS with main mode 2 and submode 1.
+	  Mode 2 steps are used for PBR and mode 1 steps are used for RTT.
+
+config SAMPLE_RAS_INITIATOR_STEP_MODE_1
+	bool "Main: 1, Sub: unused."
+	help
+	  This option enables CS with main mode 1 and submode unused.
+	  Mode 1 steps are used for RTT.
+
+config SAMPLE_RAS_INITIATOR_STEP_MODE_2
+	bool "Main: 2, Sub: unused."
+	help
+	  This option enables CS with main mode 2 and submode unused.
+	  Mode 2 steps are used for PBR.
+
+config SAMPLE_RAS_INITIATOR_STEP_MODE_3
+	bool "Main: 3, Sub: unused."
+	select BT_RAS_MODE_3_SUPPORTED
+	select BT_CTLR_SDC_CS_STEP_MODE3
+	help
+	  This option enables CS with main mode 3 and submode unused.
+	  Mode 3 steps are used for PBR and RTT.
+
+endchoice
+
+config SAMPLE_RAS_INITIATOR_CSV_IQ_OUTPUT
+	bool "Print raw tone data as CSV"
+	default y
+	help
+	  Print one CSV line per tone (mode 2 / mode 3 steps) on the console:
+	  initiator_quality;reflector_quality;channel;antenna;
+	  initiator_I;initiator_Q;reflector_I;reflector_Q
+	  All tones are printed, before the quality filtering applied for
+	  distance estimation.
+
+config SAMPLE_RAS_INITIATOR_POWER_OUTPUT
+	bool "Print TX power and RSSI of each procedure"
+	default y
+	help
+	  Print one line per ranging procedure on the console:
+	  PWR;ranging_counter;tx_power_dbm;rssi_initiator_dbm;
+	  rssi_reflector_dbm;path_loss_db;n_rssi_initiator;n_rssi_reflector
+	  tx_power_dbm is the CS TX power selected by the initiator controller.
+	  rssi_initiator_dbm is the mean Packet_RSSI measured by the initiator
+	  (signal from the reflector), rssi_reflector_dbm the mean measured by
+	  the reflector (signal from the initiator), both from mode 0/1/3 steps.
+	  path_loss_db = tx_power_dbm - rssi_reflector_dbm.
+	  Unavailable values are printed as nan.
+
+# Large log buffer so CSV lines are not dropped (about 75 lines per procedure).
+config LOG_BUFFER_SIZE
+	default 16384 if SAMPLE_RAS_INITIATOR_CSV_IQ_OUTPUT
+
+endmenu
+
+source "Kconfig.zephyr"
