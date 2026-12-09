@@ -24,6 +24,9 @@ Le réflecteur ne change pas non plus : [`ras_reflector`](../ras_reflector).
   procédure sont fixés pour chacune.
 - Un appui sur un bouton arrête les procédures de la configuration active, puis lance
   celles de la configuration choisie. La connexion et la sécurité CS sont conservées.
+- La LED du mode s'allume dès le démarrage et dès l'appui, même avant la connexion : le mode
+  choisi est appliqué quand la mise en place CS est terminée. **LED0 éteinte = pas connecté
+  au réflecteur** (aucune ligne `PROC` ni `MODE` tant que la connexion n'est pas établie).
 - Si le réflecteur annonce moins de 3 configurations possibles, seuls les premiers modes
   sont créés ; les boutons des autres modes affichent un avertissement.
 

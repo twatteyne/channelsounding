@@ -984,11 +984,17 @@ static void cs_config_get(struct bt_le_cs_create_config_params *config_params, u
 		k_mutex_unlock(&console_mutex);                                                    \
 	} while (0)
 
-static void mode_leds_update(void)
+/* Light the LED of one mode (MODE_NONE: all off). */
+static void mode_leds_show(uint8_t mode)
 {
 	for (uint8_t i = 0; i < NUM_CHANNEL_MODES; i++) {
-		dk_set_led(channel_modes[i].led, i == active_mode);
+		dk_set_led(channel_modes[i].led, i == mode);
 	}
+}
+
+static void mode_leds_update(void)
+{
+	mode_leds_show(active_mode);
 }
 
 static int procedures_set(uint8_t mode, bool enable)
@@ -1054,6 +1060,10 @@ static void button_handler(uint32_t button_state, uint32_t has_changed)
 	for (uint8_t i = 0; i < NUM_CHANNEL_MODES; i++) {
 		if (pressed & channel_modes[i].button_msk) {
 			atomic_set(&requested_mode, i);
+			/* Show the selection at once, also before the CS setup is done:
+			 * the main thread applies it when the procedures can be switched.
+			 */
+			mode_leds_show(i);
 			k_sem_give(&sem_mode_request);
 		}
 	}
@@ -1082,7 +1092,11 @@ int main(void)
 	printk("MODE;uptime_ms;config_id;n_channels\n");
 	printk("MARK;uptime_ms;count\n");
 
-	dk_leds_init();
+	err = dk_leds_init();
+	if (err) {
+		LOG_ERR("LEDs init failed (err %d)", err);
+	}
+	mode_leds_show(INITIAL_MODE);
 
 	err = dk_buttons_init(button_handler);
 	if (err) {
@@ -1112,6 +1126,8 @@ int main(void)
 		LOG_ERR("Scanning failed to start (err %i)", err);
 		return 0;
 	}
+
+	LOG_INF("Scanning for the reflector");
 
 	k_sem_take(&sem_connected, K_FOREVER);
 
@@ -1274,7 +1290,14 @@ int main(void)
 		}
 	}
 
-	mode_apply(INITIAL_MODE);
+	/* Apply the mode chosen with the buttons during the setup, if any. */
+	uint8_t first_mode = (uint8_t)atomic_get(&requested_mode);
+
+	if (first_mode >= NUM_CHANNEL_MODES || !cs_config_ok[first_mode]) {
+		first_mode = INITIAL_MODE;
+	}
+
+	mode_apply(first_mode);
 	if (active_mode == MODE_NONE) {
 		return 0;
 	}
