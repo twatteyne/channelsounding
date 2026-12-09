@@ -6,6 +6,7 @@ entre deux nRF54L15 DK, dans le cadre du projet *Phase-Based Low-Power Wireless 
 ```
 .
 ├── ras_initiator/     firmware de l'initiateur (basé sur le sample Nordic, export I/Q + RSSI)
+├── ras_initiator_oneline/  variante de l'initiateur : une ligne console par procédure
 ├── ras_reflector/     firmware du réflecteur (basé sur le sample Nordic, puissance TX)
 ├── experiments/       une expérimentation par dossier daté : données brutes, analyse, README
 │   └── 2026-12-03_antenna-orientation/
@@ -71,6 +72,7 @@ synchronisation et fournit le RSSI des paquets.
 | Dossier | Rôle | Ajouts par rapport au sample Nordic |
 |---|---|---|
 | [`ras_initiator/`](ras_initiator) | client RAS, lance les procédures CS et calcule la distance | mode 2 sans RTT ; export CSV des I/Q par canal ; ligne `PWR` (puissance TX, RSSI des deux cartes) par procédure |
+| [`ras_initiator_oneline/`](ras_initiator_oneline) | variante de `ras_initiator` | même configuration ; toutes les données d'une procédure (puissance, RSSI, distances de la procédure, I/Q des 72 tons) sur **une seule ligne** `PROC` |
 | [`ras_reflector/`](ras_reflector) | serveur RAS, répond aux procédures CS | ligne `PWR_REFL` (puissance TX du réflecteur) par procédure |
 
 ### Build et flash avec VS Code
