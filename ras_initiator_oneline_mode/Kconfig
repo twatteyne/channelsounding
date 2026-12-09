@@ -1,0 +1,58 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+menu "Channel Sounding RAS Initiator sample"
+
+choice SAMPLE_RAS_INITIATOR_STEP_MODE
+	prompt "Channel Sounding Step Modes selection"
+	default SAMPLE_RAS_INITIATOR_STEP_MODE_2_SUB_MODE_1
+
+config SAMPLE_RAS_INITIATOR_STEP_MODE_2_SUB_MODE_1
+	bool "Main: 2, Sub: 1."
+	help
+	  This option enables CS with main mode 2 and submode 1.
+	  Mode 2 steps are used for PBR and mode 1 steps are used for RTT.
+
+config SAMPLE_RAS_INITIATOR_STEP_MODE_1
+	bool "Main: 1, Sub: unused."
+	help
+	  This option enables CS with main mode 1 and submode unused.
+	  Mode 1 steps are used for RTT.
+
+config SAMPLE_RAS_INITIATOR_STEP_MODE_2
+	bool "Main: 2, Sub: unused."
+	help
+	  This option enables CS with main mode 2 and submode unused.
+	  Mode 2 steps are used for PBR.
+
+config SAMPLE_RAS_INITIATOR_STEP_MODE_3
+	bool "Main: 3, Sub: unused."
+	select BT_RAS_MODE_3_SUPPORTED
+	select BT_CTLR_SDC_CS_STEP_MODE3
+	help
+	  This option enables CS with main mode 3 and submode unused.
+	  Mode 3 steps are used for PBR and RTT.
+
+endchoice
+
+config SAMPLE_RAS_INITIATOR_PROCEDURE_LINE
+	bool "Print all the data of a procedure on one line"
+	default y
+	help
+	  Print one line per processed ranging procedure on the console:
+	  PROC;counter;uptime_ms;tx_dbm;rssi_init_dbm;rssi_refl_dbm;
+	  n_rssi_init;n_rssi_refl;ifft_m;phase_slope_m;rtt_m;de_quality;
+	  tone_quality;n_tones;n_tones_lost
+	  followed by one ";channel,antenna,qi_init,qi_refl,I_init,Q_init,
+	  I_refl,Q_refl" group per tone, in step order, before the quality
+	  filtering applied for distance estimation.
+	  Distances are the cs_de estimates of this procedure only (antenna
+	  path 0), not the sliding median, which is then no longer printed.
+	  Unavailable values print as nan.
+
+endmenu
+
+source "Kconfig.zephyr"
