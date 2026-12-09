@@ -1,0 +1,26 @@
+15:12:47:558 -> *** Booting nRF Connect SD3.4.1-b20f8619ba9a *
+15:12:47:562 -> *** Using Zephyr OS.4.2-33fa6a7aac6a **I: Starting Channel nding Initiator Sampinitiator_quality;rectoy;channel;antenna;inator_I;initiator_Q;rector_I;reflector_Q SoftDevice Controlluild revision: 
+15:12:47:582 -> I: 0b 11 18 91 a8 42 2e.....B.
+15:12:47:586 ->  f6 71 c1 8 8c 5e ea9 |.q...^.y
+15:12:47:589 -> I: b1 320 8f            |.2`   
+15:12:47:595 -> I: HW Platform: Nordic Semiductor (0x0002)
+15:12:47:600 -> I: Variant: nR54Lx (5)
+15:12:47:601 -> I: Firmware: Stard Bluetooth control (0x00) Version 180.3 Build 1118343448
+15:12:47:609 -> I: HCI transport: SD
+15:12:47:611 -> I: Identy: DE:02:B:DB:23:FErandom)
+15:12:47:614 -> I:HCI: versn 6.3 (0x11 revisionx3080, manuacturer 0059
+15:12:47:623 -> I: LMP version 3 (0x11) suver 0x308
+15:12:49:465 -> *** Booting nRF ConnectK v3.f8619ba9a ***
+15:12:49:470 -> *** Ug Zephyr OSv4.4.2-336a7aac6a **
+15:12:49:475 -> I: Starng Channel ounding Itiator Sampe
+15:12:49:478 -> initia_quality;reflector_qity;chann;antenna;intiator_I;itiator_Q;rflector_Ieflector_QI: SoftDece Controllr build rision: 
+15:12:49:490 -> I:b4 0b 11  91 a8 42 2 |......B
+15:12:49:494 -> I: f6 71 84 8c 5e ea 79 |.q..y
+15:12:49:497 -> I: b1 3 60 8f           |.2.    
+15:12:49:502 -> I: HW Platform: Nordic Sconductor (0x0002)
+15:12:49:507 -> W Variant: nRF54Lx (005)
+15:12:49:509 -> Irmware: Standard Bluoth controller (0x00ersion 180.4363 Buil118343448
+15:12:49:517 -> I: HCI transport: SDC
+15:12:49:519 -> I: ntity: DE:02:BE:DB:2E (random)
+15:12:49:523 -> I: HCI: ion 6.3 (0x11) revis 0x3080, manufacturex0059
+15:12:49:528 -> I: LMP: versi6.3 (0x11) subver 0x0
