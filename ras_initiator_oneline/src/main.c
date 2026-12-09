@@ -6,6 +6,10 @@
 
 /** @file
  *  @brief Channel Sounding Initiator with Ranging Requestor sample
+ *
+ *  Variant of ras_initiator that prints all the data of one ranging procedure
+ *  (TX power, RSSI, per-procedure distance estimates and raw I/Q of every tone)
+ *  on a single console line starting with "PROC;". See README.md.
  */
 
 #include <math.h>
@@ -124,20 +128,101 @@ static float rssi_acc_mean(const struct rssi_acc *acc)
 	return acc->count ? (float)acc->sum / acc->count : NAN;
 }
 
-static void print_power_report(uint16_t ranging_counter)
-{
-	float tx_power = (cs_selected_tx_power == CS_TX_POWER_UNKNOWN) ?
-				 NAN : (float)cs_selected_tx_power;
-	float rssi_init = rssi_acc_mean(&rssi_local);
-	float rssi_refl = rssi_acc_mean(&rssi_peer);
-
-	printk("PWR;%u;%.0f;%.1f;%.1f;%.1f;%u;%u\n", ranging_counter, (double)tx_power,
-	       (double)rssi_init, (double)rssi_refl, (double)(tx_power - rssi_refl),
-	       rssi_local.count, rssi_peer.count);
-}
-
 static uint16_t m_n_iqs[CONFIG_BT_RAS_MAX_ANTENNA_PATHS][CS_DE_NUM_CHANNELS];
 static cs_de_report_t m_cs_de_report;
+
+/* Raw data of every tone of the current procedure, in step order. */
+#define PROC_MAX_TONES (CS_DE_NUM_CHANNELS * MAX_AP)
+
+struct tone_record {
+	uint8_t channel;
+	uint8_t antenna_path;
+	uint8_t qi_local;
+	uint8_t qi_remote;
+	int16_t i_local;
+	int16_t q_local;
+	int16_t i_remote;
+	int16_t q_remote;
+};
+
+static struct tone_record proc_tones[PROC_MAX_TONES];
+static uint16_t proc_n_tones;
+static uint16_t proc_n_tones_lost;
+
+/* Header: 15 fields of at most 11 characters. Tone: "ch,ap,qi,qi,I,Q,I,Q;" with
+ * 12-bit I/Q values, at most 34 characters.
+ */
+#define PROC_LINE_HEADER_MAX (15 * 12)
+#define PROC_LINE_TONE_MAX   (36)
+static char proc_line[PROC_LINE_HEADER_MAX + PROC_MAX_TONES * PROC_LINE_TONE_MAX];
+
+static void proc_tones_reset(void)
+{
+	proc_n_tones = 0;
+	proc_n_tones_lost = 0;
+}
+
+static void proc_tone_add(uint8_t channel, uint8_t antenna_path,
+			  const struct bt_hci_le_cs_step_data_tone_info *local,
+			  const struct bt_hci_le_cs_step_data_tone_info *remote)
+{
+	if (proc_n_tones >= PROC_MAX_TONES) {
+		proc_n_tones_lost++;
+		return;
+	}
+
+	struct bt_le_cs_iq_sample l = bt_le_cs_parse_pct(local->phase_correction_term);
+	struct bt_le_cs_iq_sample r = bt_le_cs_parse_pct(remote->phase_correction_term);
+
+	proc_tones[proc_n_tones++] = (struct tone_record){
+		.channel = channel,
+		.antenna_path = antenna_path,
+		.qi_local = local->quality_indicator,
+		.qi_remote = remote->quality_indicator,
+		.i_local = l.i,
+		.q_local = l.q,
+		.i_remote = r.i,
+		.q_remote = r.q,
+	};
+}
+
+/* PROC;counter;uptime_ms;tx_dbm;rssi_init_dbm;rssi_refl_dbm;n_rssi_init;n_rssi_refl;
+ * ifft_m;phase_slope_m;rtt_m;de_quality;tone_quality;n_tones;n_tones_lost;
+ * then n_tones groups "channel,antenna,qi_init,qi_refl,I_init,Q_init,I_refl,Q_refl".
+ */
+static void print_procedure_line(uint16_t ranging_counter, cs_de_quality_t de_quality)
+{
+	const cs_de_dist_estimates_t *est = &m_cs_de_report.distance_estimates[0];
+	float tx_power = (cs_selected_tx_power == CS_TX_POWER_UNKNOWN) ?
+				 NAN : (float)cs_selected_tx_power;
+	size_t len;
+	int ret;
+
+	ret = snprintk(proc_line, sizeof(proc_line),
+		       "PROC;%u;%u;%.0f;%.1f;%.1f;%u;%u;%.3f;%.3f;%.3f;%u;%u;%u;%u",
+		       ranging_counter, k_uptime_get_32(), (double)tx_power,
+		       (double)rssi_acc_mean(&rssi_local), (double)rssi_acc_mean(&rssi_peer),
+		       rssi_local.count, rssi_peer.count, (double)est->ifft,
+		       (double)est->phase_slope, (double)est->rtt, de_quality,
+		       m_cs_de_report.tone_quality[0], proc_n_tones, proc_n_tones_lost);
+	len = (ret > 0) ? MIN((size_t)ret, sizeof(proc_line) - 1) : 0;
+
+	for (uint16_t i = 0; i < proc_n_tones && len < sizeof(proc_line) - 1; i++) {
+		const struct tone_record *t = &proc_tones[i];
+
+		ret = snprintk(&proc_line[len], sizeof(proc_line) - len,
+			       ";%u,%u,%u,%u,%d,%d,%d,%d", t->channel, t->antenna_path,
+			       t->qi_local, t->qi_remote, t->i_local, t->q_local, t->i_remote,
+			       t->q_remote);
+		if (ret < 0 || (size_t)ret >= sizeof(proc_line) - len) {
+			LOG_WRN("Procedure line truncated at tone %u/%u", i, proc_n_tones);
+			break;
+		}
+		len += ret;
+	}
+
+	printk("%s\n", proc_line);
+}
 
 static void store_distance_estimates_in_buffer(cs_de_dist_estimates_t *p_estimates,
 					       struct distance_estimate_buffer *buffer)
@@ -255,18 +340,10 @@ static void extract_pcts(cs_de_report_t *p_report, uint8_t channel_index,
 			return;
 		}
 
-		if (IS_ENABLED(CONFIG_SAMPLE_RAS_INITIATOR_CSV_IQ_OUTPUT)) {
-			struct bt_le_cs_iq_sample l =
-				bt_le_cs_parse_pct(local_tone_info[tone_index].phase_correction_term);
-			struct bt_le_cs_iq_sample r =
-				bt_le_cs_parse_pct(remote_tone_info[tone_index].phase_correction_term);
-			
-			
-			printk("%u;%u;%u;%d;%d;%d;%d;%d\n",
-			       local_tone_info[tone_index].quality_indicator,
-			       remote_tone_info[tone_index].quality_indicator,
-			       channel_index + CHANNEL_INDEX_OFFSET, antenna_path,
-			       l.i, l.q, r.i, r.q);
+		if (IS_ENABLED(CONFIG_SAMPLE_RAS_INITIATOR_PROCEDURE_LINE)) {
+			/* All tones are kept, before the quality filtering below. */
+			proc_tone_add(channel_index + CHANNEL_INDEX_OFFSET, antenna_path,
+				      &local_tone_info[tone_index], &remote_tone_info[tone_index]);
 		}
 
 		if (local_tone_info[tone_index].quality_indicator !=
@@ -428,14 +505,11 @@ static void ranging_data_cb(struct bt_conn *conn, uint16_t ranging_counter, int 
 	memset(&m_cs_de_report, 0x0, sizeof(cs_de_report_t));
 	memset(m_n_iqs, 0, sizeof(m_n_iqs));
 	rssi_acc_reset();
+	proc_tones_reset();
 
 	bt_ras_rreq_rd_subevent_data_parse(&latest_peer_steps, &latest_local_steps, cs_config.role,
 					   process_ranging_header, NULL, process_step_data,
 					   &m_cs_de_report);
-
-	if (IS_ENABLED(CONFIG_SAMPLE_RAS_INITIATOR_POWER_OUTPUT)) {
-		print_power_report(ranging_counter);
-	}
 
 	for (uint8_t ap = 0; ap < m_cs_de_report.n_ap; ap++) {
 		m_cs_de_report.distance_estimates[ap].ifft = NAN;
@@ -459,6 +533,10 @@ static void ranging_data_cb(struct bt_conn *conn, uint16_t ranging_counter, int 
 	k_sem_give(&sem_local_steps);
 
 	cs_de_quality_t quality = cs_de_calc(&m_cs_de_report);
+
+	if (IS_ENABLED(CONFIG_SAMPLE_RAS_INITIATOR_PROCEDURE_LINE)) {
+		print_procedure_line(ranging_counter, quality);
+	}
 
 	if (quality == CS_DE_QUALITY_OK) {
 		for (uint8_t ap = 0; ap < m_cs_de_report.n_ap; ap++) {
@@ -521,8 +599,6 @@ static void subevent_result_cb(struct bt_conn *conn, struct bt_conn_le_cs_subeve
 		net_buf_simple_reset(&latest_local_steps);
 		k_sem_give(&sem_local_steps);
 	}
-
-	printk("Nb steps reported %d \n", result->header.num_steps_reported);
 }
 
 static void ranging_data_ready_cb(struct bt_conn *conn, uint16_t ranging_counter)
@@ -899,9 +975,11 @@ int main(void)
 
 	LOG_INF("Starting Channel Sounding Initiator Sample");
 
-	if (IS_ENABLED(CONFIG_SAMPLE_RAS_INITIATOR_CSV_IQ_OUTPUT)) {
-		printk("initiator_quality;reflector_quality;channel;antenna;"
-		       "initiator_I;initiator_Q;reflector_I;reflector_Q\n");
+	if (IS_ENABLED(CONFIG_SAMPLE_RAS_INITIATOR_PROCEDURE_LINE)) {
+		printk("PROC;counter;uptime_ms;tx_dbm;rssi_init_dbm;rssi_refl_dbm;"
+		       "n_rssi_init;n_rssi_refl;ifft_m;phase_slope_m;rtt_m;de_quality;"
+		       "tone_quality;n_tones;n_tones_lost;"
+		       "[channel,antenna,qi_init,qi_refl,I_init,Q_init,I_refl,Q_refl]*n_tones\n");
 	}
 
 	dk_leds_init();
@@ -1106,6 +1184,14 @@ int main(void)
 
 	while (true) {
 		k_sem_take(&sem_distance_estimate_updated, K_FOREVER);
+
+		/* The PROC line already holds the estimates of each procedure. Printing the
+		 * sliding median from this thread could cut a PROC line in two.
+		 */
+		if (IS_ENABLED(CONFIG_SAMPLE_RAS_INITIATOR_PROCEDURE_LINE)) {
+			continue;
+		}
+
 		for (uint8_t ap = 0; ap < MAX_AP; ap++) {
 			if (distance_estimate_buffers[ap].num_valid != 0) {
 				distance_estimates_print(ap);

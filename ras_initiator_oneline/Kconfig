@@ -38,33 +38,20 @@ config SAMPLE_RAS_INITIATOR_STEP_MODE_3
 
 endchoice
 
-config SAMPLE_RAS_INITIATOR_CSV_IQ_OUTPUT
-	bool "Print raw tone data as CSV"
+config SAMPLE_RAS_INITIATOR_PROCEDURE_LINE
+	bool "Print all the data of a procedure on one line"
 	default y
 	help
-	  Print one CSV line per tone (mode 2 / mode 3 steps) on the console:
-	  initiator_quality;reflector_quality;channel;antenna;
-	  initiator_I;initiator_Q;reflector_I;reflector_Q
-	  All tones are printed, before the quality filtering applied for
-	  distance estimation.
-
-config SAMPLE_RAS_INITIATOR_POWER_OUTPUT
-	bool "Print TX power and RSSI of each procedure"
-	default y
-	help
-	  Print one line per ranging procedure on the console:
-	  PWR;ranging_counter;tx_power_dbm;rssi_initiator_dbm;
-	  rssi_reflector_dbm;path_loss_db;n_rssi_initiator;n_rssi_reflector
-	  tx_power_dbm is the CS TX power selected by the initiator controller.
-	  rssi_initiator_dbm is the mean Packet_RSSI measured by the initiator
-	  (signal from the reflector), rssi_reflector_dbm the mean measured by
-	  the reflector (signal from the initiator), both from mode 0/1/3 steps.
-	  path_loss_db = tx_power_dbm - rssi_reflector_dbm.
-	  Unavailable values are printed as nan.
-
-# Large log buffer so CSV lines are not dropped (about 75 lines per procedure).
-config LOG_BUFFER_SIZE
-	default 16384 if SAMPLE_RAS_INITIATOR_CSV_IQ_OUTPUT
+	  Print one line per processed ranging procedure on the console:
+	  PROC;counter;uptime_ms;tx_dbm;rssi_init_dbm;rssi_refl_dbm;
+	  n_rssi_init;n_rssi_refl;ifft_m;phase_slope_m;rtt_m;de_quality;
+	  tone_quality;n_tones;n_tones_lost
+	  followed by one ";channel,antenna,qi_init,qi_refl,I_init,Q_init,
+	  I_refl,Q_refl" group per tone, in step order, before the quality
+	  filtering applied for distance estimation.
+	  Distances are the cs_de estimates of this procedure only (antenna
+	  path 0), not the sliding median, which is then no longer printed.
+	  Unavailable values print as nan.
 
 endmenu
 

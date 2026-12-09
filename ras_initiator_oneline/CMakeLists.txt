@@ -7,7 +7,7 @@
 cmake_minimum_required(VERSION 3.20.0)
 
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
-project(ras_initiator)
+project(ras_initiator_oneline)
 
 FILE(GLOB app_sources src/*.c)
 # NORDIC SDK APP START

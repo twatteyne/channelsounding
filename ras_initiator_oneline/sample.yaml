@@ -1,9 +1,10 @@
 sample:
   description: Bluetooth Low Energy Channel Sounding Initiator with Ranging Service
-    Requestor
-  name: Bluetooth LE Channel Sounding Initiator with RREQ
+    Requestor,
+    one console line per procedure
+  name: Bluetooth LE Channel Sounding Initiator with RREQ (one line per procedure)
 tests:
-  sample.bluetooth.channel_sounding_ras_initiator:
+  sample.bluetooth.channel_sounding_ras_initiator_oneline:
     sysbuild: true
     build_only: true
     integration_platforms:
