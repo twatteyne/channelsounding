@@ -24,7 +24,8 @@ $PY acq.py --init /dev/ttyACM1 --refl /dev/ttyACM3 --lpm /dev/ttyACM0 \
     --variant c72_tx0_s1 --procedures 200 --interactive --out raw
 ```
 
-Le run s'arrête après `--procedures N` lignes `PWR`, après `--duration S` secondes, ou avec `Ctrl+C`.
+Le run s'arrête après `--procedures N` procédures traitées (lignes `PWR` de `ras_initiator`
+ou `PROC` de `ras_initiator_oneline`), après `--duration S` secondes, ou avec `Ctrl+C`.
 L'état s'affiche en direct : procédures traitées, pertes, échantillons et courant moyen.
 
 ## Fichiers produits

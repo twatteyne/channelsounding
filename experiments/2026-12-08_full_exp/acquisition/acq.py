@@ -36,7 +36,10 @@ from pathlib import Path
 
 import serial  # pyserial
 
-PWR_RE = re.compile(rb"^PWR;(\d+);")
+# One line per processed procedure: "PWR;<counter>;" (ras_initiator) or
+# "PROC;<counter>;" (ras_initiator_oneline). The PROC header line does not match.
+# Counters keep the "pwr" name so manifest.csv columns stay unchanged.
+PWR_RE = re.compile(rb"^(?:PWR|PROC);(\d+);")
 DROP_RE = re.compile(rb"Ranging data dropped|Dropped subevent results")
 ABORT_RE = re.compile(rb"aborted")
 SAMPLE_RE = re.compile(rb"^(\d+)-(\d+)$")  # LPM01A ascii_dec: 6409-07 -> 6409e-7 A
@@ -294,7 +297,7 @@ def one_run(args, loggers, lpm, distance_cm, note=""):
             el = time.monotonic() - t0
             msg = f"\r  {el:6.1f} s"
             if init:
-                msg += f" | PWR {init.n_pwr:5d}  dropped {init.n_drop:5d}  aborted {init.n_abort:3d}"
+                msg += f" | proc {init.n_pwr:5d}  dropped {init.n_drop:5d}  aborted {init.n_abort:3d}"
             if lpm:
                 mean = lpm.sum_a / lpm.n if lpm.n else float("nan")
                 msg += f" | LPM {lpm.n:8d} samples, mean {mean * 1e3:7.3f} mA"
@@ -370,7 +373,7 @@ def main():
     p.add_argument("--variant", required=True, help="e.g. c72_tx0_s1 (channels, TX, session)")
     p.add_argument("--distance-cm", type=int, help="ground-truth distance in cm")
     p.add_argument("--duration", type=float, help="stop after N seconds")
-    p.add_argument("--procedures", type=int, help="stop after N PWR lines from the initiator")
+    p.add_argument("--procedures", type=int, help="stop after N PWR/PROC lines (processed procedures) from the initiator")
     p.add_argument("--interactive", action="store_true", help="loop: ask distance, measure, repeat")
     p.add_argument("--out", default="raw", help="output directory")
     args = p.parse_args()
