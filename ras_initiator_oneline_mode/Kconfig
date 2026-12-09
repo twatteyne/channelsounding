@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
-menu "Channel Sounding RAS Initiator sample"
+menu "Channel Sounding RAS Initiator sample (channel count selected with buttons)"
 
 choice SAMPLE_RAS_INITIATOR_STEP_MODE
 	prompt "Channel Sounding Step Modes selection"
@@ -45,7 +45,7 @@ config SAMPLE_RAS_INITIATOR_PROCEDURE_LINE
 	  Print one line per processed ranging procedure on the console:
 	  PROC;counter;uptime_ms;tx_dbm;rssi_init_dbm;rssi_refl_dbm;
 	  n_rssi_init;n_rssi_refl;ifft_m;phase_slope_m;rtt_m;de_quality;
-	  tone_quality;n_tones;n_tones_lost
+	  tone_quality;n_tones;n_tones_lost;config_id;n_channels
 	  followed by one ";channel,antenna,qi_init,qi_refl,I_init,Q_init,
 	  I_refl,Q_refl" group per tone, in step order, before the quality
 	  filtering applied for distance estimation.

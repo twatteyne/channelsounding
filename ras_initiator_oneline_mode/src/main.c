@@ -10,6 +10,11 @@
  *  Variant of ras_initiator that prints all the data of one ranging procedure
  *  (TX power, RSSI, per-procedure distance estimates and raw I/Q of every tone)
  *  on a single console line starting with "PROC;". See README.md.
+ *
+ *  The number of CS channels is selected at run time with the DK buttons:
+ *  button 1 = 72 channels, button 2 = 54, button 3 = 36, button 4 = marker line.
+ *  One CS configuration is created per channel count; a button press disables
+ *  the procedures of the active configuration and enables the selected one.
  */
 
 #include <math.h>
@@ -34,7 +39,30 @@ LOG_MODULE_REGISTER(app_main, LOG_LEVEL_INF);
 
 #define CON_STATUS_LED DK_LED1
 
-#define CS_CONFIG_ID 0
+/* One CS configuration per channel count. A channel of rank k among the 72
+ * valid channels (0..71, increasing frequency) is kept if (k % keep_of) < keep_n.
+ */
+struct channel_mode {
+	uint8_t n_channels;
+	uint8_t keep_n;
+	uint8_t keep_of;
+	uint32_t button_msk;
+	uint8_t led;
+};
+
+static const struct channel_mode channel_modes[] = {
+	{.n_channels = 72, .keep_n = 1, .keep_of = 1, .button_msk = DK_BTN1_MSK, .led = DK_LED2},
+	{.n_channels = 54, .keep_n = 3, .keep_of = 4, .button_msk = DK_BTN2_MSK, .led = DK_LED3},
+	{.n_channels = 36, .keep_n = 1, .keep_of = 2, .button_msk = DK_BTN3_MSK, .led = DK_LED4},
+};
+
+#define NUM_CHANNEL_MODES ARRAY_SIZE(channel_modes)
+#define MARKER_BUTTON_MSK DK_BTN4_MSK
+#define INITIAL_MODE      0
+#define MODE_NONE         UINT8_MAX
+
+/* The config ID of a mode is its index in channel_modes (CS allows IDs 0 to 3). */
+BUILD_ASSERT(NUM_CHANNEL_MODES <= 4, "At most 4 CS configurations per connection");
 
 #if defined(CONFIG_SAMPLE_RAS_INITIATOR_STEP_MODE_2_SUB_MODE_1)
 #define CS_CONFIG_MODE BT_CONN_LE_CS_MAIN_MODE_2_SUB_MODE_1
@@ -71,8 +99,16 @@ static K_SEM_DEFINE(sem_security, 0, 1);
 static K_SEM_DEFINE(sem_ras_features, 0, 1);
 static K_SEM_DEFINE(sem_local_steps, 1, 1);
 static K_SEM_DEFINE(sem_distance_estimate_updated, 0, 1);
+static K_SEM_DEFINE(sem_procedures_enabled, 0, 1);
+static K_SEM_DEFINE(sem_procedures_disabled, 0, 1);
+static K_SEM_DEFINE(sem_mode_request, 0, 1); /* mode or marker request */
 
 static K_MUTEX_DEFINE(distance_estimate_buffer_mutex);
+
+/* Held while printing a console line, so that PROC, MODE and MARK lines printed
+ * from different threads are never interleaved (LOG_MODE_MINIMAL prints directly).
+ */
+static K_MUTEX_DEFINE(console_mutex);
 
 static struct bt_conn *connection;
 NET_BUF_SIMPLE_DEFINE_STATIC(latest_local_steps, LOCAL_PROCEDURE_MEM);
@@ -89,7 +125,18 @@ struct distance_estimate_buffer {
 
 static struct distance_estimate_buffer distance_estimate_buffers[MAX_AP];
 
-static struct bt_conn_le_cs_config cs_config;
+static struct bt_conn_le_cs_config cs_configs[NUM_CHANNEL_MODES];
+static bool cs_config_ok[NUM_CHANNEL_MODES];
+static uint8_t remote_num_config_supported;
+
+/* Mode whose procedures are enabled, and mode requested with the buttons. */
+static uint8_t active_mode = MODE_NONE;
+static atomic_t requested_mode = ATOMIC_INIT(INITIAL_MODE);
+static atomic_t marker_requests = ATOMIC_INIT(0);
+static uint32_t marker_count;
+
+/* Config ID of the procedure whose local steps are in latest_local_steps. */
+static uint8_t local_proc_config_id;
 
 /* TX power selected by the controller for CS procedures (dBm), valid once enabled. */
 #define CS_TX_POWER_UNKNOWN INT8_MAX
@@ -149,10 +196,10 @@ static struct tone_record proc_tones[PROC_MAX_TONES];
 static uint16_t proc_n_tones;
 static uint16_t proc_n_tones_lost;
 
-/* Header: 15 fields of at most 11 characters. Tone: "ch,ap,qi,qi,I,Q,I,Q;" with
+/* Header: 17 fields of at most 11 characters. Tone: "ch,ap,qi,qi,I,Q,I,Q;" with
  * 12-bit I/Q values, at most 34 characters.
  */
-#define PROC_LINE_HEADER_MAX (15 * 12)
+#define PROC_LINE_HEADER_MAX (17 * 12)
 #define PROC_LINE_TONE_MAX   (36)
 static char proc_line[PROC_LINE_HEADER_MAX + PROC_MAX_TONES * PROC_LINE_TONE_MAX];
 
@@ -188,9 +235,11 @@ static void proc_tone_add(uint8_t channel, uint8_t antenna_path,
 
 /* PROC;counter;uptime_ms;tx_dbm;rssi_init_dbm;rssi_refl_dbm;n_rssi_init;n_rssi_refl;
  * ifft_m;phase_slope_m;rtt_m;de_quality;tone_quality;n_tones;n_tones_lost;
+ * config_id;n_channels;
  * then n_tones groups "channel,antenna,qi_init,qi_refl,I_init,Q_init,I_refl,Q_refl".
  */
-static void print_procedure_line(uint16_t ranging_counter, cs_de_quality_t de_quality)
+static void print_procedure_line(uint16_t ranging_counter, cs_de_quality_t de_quality,
+				 uint8_t config_id)
 {
 	const cs_de_dist_estimates_t *est = &m_cs_de_report.distance_estimates[0];
 	float tx_power = (cs_selected_tx_power == CS_TX_POWER_UNKNOWN) ?
@@ -199,12 +248,13 @@ static void print_procedure_line(uint16_t ranging_counter, cs_de_quality_t de_qu
 	int ret;
 
 	ret = snprintk(proc_line, sizeof(proc_line),
-		       "PROC;%u;%u;%.0f;%.1f;%.1f;%u;%u;%.3f;%.3f;%.3f;%u;%u;%u;%u",
+		       "PROC;%u;%u;%.0f;%.1f;%.1f;%u;%u;%.3f;%.3f;%.3f;%u;%u;%u;%u;%u;%u",
 		       ranging_counter, k_uptime_get_32(), (double)tx_power,
 		       (double)rssi_acc_mean(&rssi_local), (double)rssi_acc_mean(&rssi_peer),
 		       rssi_local.count, rssi_peer.count, (double)est->ifft,
 		       (double)est->phase_slope, (double)est->rtt, de_quality,
-		       m_cs_de_report.tone_quality[0], proc_n_tones, proc_n_tones_lost);
+		       m_cs_de_report.tone_quality[0], proc_n_tones, proc_n_tones_lost, config_id,
+		       (config_id < NUM_CHANNEL_MODES) ? channel_modes[config_id].n_channels : 0);
 	len = (ret > 0) ? MIN((size_t)ret, sizeof(proc_line) - 1) : 0;
 
 	for (uint16_t i = 0; i < proc_n_tones && len < sizeof(proc_line) - 1; i++) {
@@ -221,7 +271,9 @@ static void print_procedure_line(uint16_t ranging_counter, cs_de_quality_t de_qu
 		len += ret;
 	}
 
+	k_mutex_lock(&console_mutex, K_FOREVER);
 	printk("%s\n", proc_line);
+	k_mutex_unlock(&console_mutex);
 }
 
 static void store_distance_estimates_in_buffer(cs_de_dist_estimates_t *p_estimates,
@@ -240,70 +292,6 @@ static void store_distance_estimates_in_buffer(cs_de_dist_estimates_t *p_estimat
 	}
 
 	k_mutex_unlock(&distance_estimate_buffer_mutex);
-}
-
-static int float_cmp(const void *a, const void *b)
-{
-	float fa = *(const float *)a;
-	float fb = *(const float *)b;
-
-	return (fa > fb) - (fa < fb);
-}
-
-static float median_inplace(int count, float *values)
-{
-	if (count == 0) {
-		return NAN;
-	}
-
-	qsort(values, count, sizeof(float), float_cmp);
-
-	if (count % 2 == 0) {
-		return (values[count/2] + values[count/2 - 1]) / 2;
-	} else {
-		return values[count/2];
-	}
-}
-
-static cs_de_dist_estimates_t get_distance(uint8_t ap)
-{
-	cs_de_dist_estimates_t averaged_result = {};
-	uint8_t num_ifft = 0;
-	uint8_t num_phase_slope = 0;
-	uint8_t num_rtt = 0;
-
-	static float temp_ifft[DE_SLIDING_WINDOW_SIZE];
-	static float temp_phase_slope[DE_SLIDING_WINDOW_SIZE];
-	static float temp_rtt[DE_SLIDING_WINDOW_SIZE];
-
-	struct distance_estimate_buffer *buffer = &distance_estimate_buffers[ap];
-
-	int lock_state = k_mutex_lock(&distance_estimate_buffer_mutex, K_FOREVER);
-
-	__ASSERT_NO_MSG(lock_state == 0);
-
-	for (uint8_t i = 0; i < buffer->num_valid; i++) {
-		if (isfinite(buffer->estimates[i].ifft)) {
-			temp_ifft[num_ifft] = buffer->estimates[i].ifft;
-			num_ifft++;
-		}
-		if (isfinite(buffer->estimates[i].phase_slope)) {
-			temp_phase_slope[num_phase_slope] = buffer->estimates[i].phase_slope;
-			num_phase_slope++;
-		}
-		if (isfinite(buffer->estimates[i].rtt)) {
-			temp_rtt[num_rtt] = buffer->estimates[i].rtt;
-			num_rtt++;
-		}
-	}
-
-	k_mutex_unlock(&distance_estimate_buffer_mutex);
-
-	averaged_result.ifft = median_inplace(num_ifft, temp_ifft);
-	averaged_result.phase_slope = median_inplace(num_phase_slope, temp_phase_slope);
-	averaged_result.rtt = median_inplace(num_rtt, temp_rtt);
-
-	return averaged_result;
 }
 
 static bool m_is_tone_quality_ok(uint16_t num_iqs[CS_DE_NUM_CHANNELS], uint8_t channel_map[10])
@@ -502,12 +490,16 @@ static void ranging_data_cb(struct bt_conn *conn, uint16_t ranging_counter, int 
 		return;
 	}
 
+	/* Procedures still in flight when the mode changes keep their own configuration. */
+	const uint8_t config_id = MIN(local_proc_config_id, NUM_CHANNEL_MODES - 1);
+	const struct bt_conn_le_cs_config *cs_config = &cs_configs[config_id];
+
 	memset(&m_cs_de_report, 0x0, sizeof(cs_de_report_t));
 	memset(m_n_iqs, 0, sizeof(m_n_iqs));
 	rssi_acc_reset();
 	proc_tones_reset();
 
-	bt_ras_rreq_rd_subevent_data_parse(&latest_peer_steps, &latest_local_steps, cs_config.role,
+	bt_ras_rreq_rd_subevent_data_parse(&latest_peer_steps, &latest_local_steps, cs_config->role,
 					   process_ranging_header, NULL, process_step_data,
 					   &m_cs_de_report);
 
@@ -517,7 +509,7 @@ static void ranging_data_cb(struct bt_conn *conn, uint16_t ranging_counter, int 
 		m_cs_de_report.distance_estimates[ap].rtt = NAN;
 		m_cs_de_report.distance_estimates[ap].best = NAN;
 
-		if (m_is_tone_quality_ok(m_n_iqs[ap], cs_config.channel_map)) {
+		if (m_is_tone_quality_ok(m_n_iqs[ap], (uint8_t *)cs_config->channel_map)) {
 			m_cs_de_report.tone_quality[ap] = CS_DE_TONE_QUALITY_OK;
 		} else {
 			m_cs_de_report.tone_quality[ap] = CS_DE_TONE_QUALITY_BAD;
@@ -535,7 +527,7 @@ static void ranging_data_cb(struct bt_conn *conn, uint16_t ranging_counter, int 
 	cs_de_quality_t quality = cs_de_calc(&m_cs_de_report);
 
 	if (IS_ENABLED(CONFIG_SAMPLE_RAS_INITIATOR_PROCEDURE_LINE)) {
-		print_procedure_line(ranging_counter, quality);
+		print_procedure_line(ranging_counter, quality, config_id);
 	}
 
 	if (quality == CS_DE_QUALITY_OK) {
@@ -569,6 +561,7 @@ static void subevent_result_cb(struct bt_conn *conn, struct bt_conn_le_cs_subeve
 
 		most_recent_local_ranging_counter =
 			bt_ras_rreq_get_ranging_counter(result->header.procedure_counter);
+		local_proc_config_id = result->header.config_id;
 	}
 
 	if (result->header.subevent_done_status == BT_CONN_LE_CS_SUBEVENT_ABORTED) {
@@ -733,10 +726,11 @@ static void remote_capabilities_cb(struct bt_conn *conn,
 				   struct bt_conn_le_cs_capabilities *params)
 {
 	ARG_UNUSED(conn);
-	ARG_UNUSED(params);
 
 	if (status == BT_HCI_ERR_SUCCESS) {
-		LOG_INF("CS capability exchange completed.");
+		remote_num_config_supported = params->num_config_supported;
+		LOG_INF("CS capability exchange completed (peer supports %u configurations).",
+			params->num_config_supported);
 		k_sem_give(&sem_remote_capabilities_obtained);
 	} else {
 		LOG_WRN("CS capability exchange failed. (HCI status 0x%02x)", status);
@@ -749,7 +743,10 @@ static void config_create_cb(struct bt_conn *conn, uint8_t status,
 	ARG_UNUSED(conn);
 
 	if (status == BT_HCI_ERR_SUCCESS) {
-		cs_config = *config;
+		if (config->id < NUM_CHANNEL_MODES) {
+			cs_configs[config->id] = *config;
+			cs_config_ok[config->id] = true;
+		}
 
 		const char *mode_str[5] = {"Unused", "1 (RTT)", "2 (PBR)", "3 (RTT + PBR)",
 					   "Invalid"};
@@ -803,6 +800,7 @@ static void config_create_cb(struct bt_conn *conn, uint8_t status,
 		k_sem_give(&sem_config_created);
 	} else {
 		LOG_WRN("CS config creation failed. (HCI status 0x%02x)", status);
+		k_sem_give(&sem_config_created);
 	}
 }
 
@@ -843,11 +841,21 @@ static void procedure_enable_cb(struct bt_conn *conn,
 				params->subevents_per_event, params->subevent_interval,
 				params->event_interval, params->procedure_interval,
 				params->procedure_count, params->max_procedure_len);
+			k_sem_give(&sem_procedures_enabled);
 		} else {
 			LOG_INF("CS procedures disabled.");
+			/* A procedure cut by the disable will never get its ranging data:
+			 * release the local steps so that the next configuration starts clean.
+			 * This callback runs in the same thread as subevent_result_cb.
+			 */
+			net_buf_simple_reset(&latest_local_steps);
+			most_recent_local_ranging_counter = PROCEDURE_COUNTER_NONE;
+			dropped_ranging_counter = PROCEDURE_COUNTER_NONE;
+			k_sem_give(&sem_local_steps);
+			k_sem_give(&sem_procedures_disabled);
 		}
 	} else {
-		LOG_WRN("CS procedures enable failed. (HCI status 0x%02x)", status);
+		LOG_WRN("CS procedures enable/disable failed. (HCI status 0x%02x)", status);
 	}
 }
 
@@ -927,10 +935,10 @@ BT_CONN_CB_DEFINE(conn_cb) = {
 	.le_cs_subevent_data_available = subevent_result_cb,
 };
 
-static void cs_config_get(struct bt_le_cs_create_config_params *config_params)
+static void cs_config_get(struct bt_le_cs_create_config_params *config_params, uint8_t mode)
 {
 	memset(config_params, 0, sizeof(struct bt_le_cs_create_config_params));
-	config_params->id = CS_CONFIG_ID;
+	config_params->id = mode;
 	config_params->mode = CS_CONFIG_MODE;
 	config_params->min_main_mode_steps = 2;
 	config_params->max_main_mode_steps = 5;
@@ -943,30 +951,120 @@ static void cs_config_get(struct bt_le_cs_create_config_params *config_params)
 	config_params->channel_selection_type = BT_CONN_LE_CS_CHSEL_TYPE_3B;
 	config_params->ch3c_shape = BT_CONN_LE_CS_CH3C_SHAPE_HAT;
 	config_params->ch3c_jump = 2;
+
+	/* Start from all valid channels, then keep keep_n out of every keep_of. */
+	const struct channel_mode *m = &channel_modes[mode];
+	uint8_t rank = 0;
+	uint8_t kept = 0;
+
+	bt_le_cs_set_valid_chmap_bits(config_params->channel_map);
+
+	for (uint8_t ch = 0; ch < 80; ch++) {
+		if (!BT_LE_CS_CHANNEL_BIT_GET(config_params->channel_map, ch)) {
+			continue;
+		}
+		if ((rank % m->keep_of) < m->keep_n) {
+			kept++;
+		} else {
+			BT_LE_CS_CHANNEL_BIT_SET_VAL(config_params->channel_map, ch, 0);
+		}
+		rank++;
+	}
+
+	if (kept != m->n_channels) {
+		LOG_WRN("Config %u: %u channels kept, %u expected", mode, kept, m->n_channels);
+	}
 }
 
-static void distance_estimates_print(uint8_t ap)
-{
-	cs_de_dist_estimates_t distance_on_ap = get_distance(ap);
-#if defined(CONFIG_SAMPLE_RAS_INITIATOR_STEP_MODE_1)
-	LOG_INF("Latest distance estimate rtt: %.2f meters", (double)distance_on_ap.rtt);
-#elif defined(CONFIG_SAMPLE_RAS_INITIATOR_STEP_MODE_2)
-	LOG_INF("Latest distance estimates on antenna path %u: ifft: %.2f, phase_slope: %.2f "
-		"meters",
-		ap, (double)distance_on_ap.ifft, (double)distance_on_ap.phase_slope);
-#elif defined(CONFIG_SAMPLE_RAS_INITIATOR_STEP_MODE_2_SUB_MODE_1) || \
-	defined(CONFIG_SAMPLE_RAS_INITIATOR_STEP_MODE_3)
-	
-	double diff = (double)distance_on_ap.ifft; //- 0.5;
-	double ifft_d = MAX(0, diff);
+/* Print a line that is never cut by a PROC line, nor cuts one. */
+#define PRINT_LINE(...)                                                                            \
+	do {                                                                                       \
+		k_mutex_lock(&console_mutex, K_FOREVER);                                           \
+		printk(__VA_ARGS__);                                                               \
+		k_mutex_unlock(&console_mutex);                                                    \
+	} while (0)
 
-	LOG_INF("Latest distance estimates on antenna path %u: ifft: %.2f, phase_slope: %.2f, rtt: "
-		"%.2f meters",
-		ap, ifft_d , (double)distance_on_ap.phase_slope,
-		(double)distance_on_ap.rtt);
-#else
-	BUILD_ASSERT(false, "Invalid ranging mode");
-#endif
+static void mode_leds_update(void)
+{
+	for (uint8_t i = 0; i < NUM_CHANNEL_MODES; i++) {
+		dk_set_led(channel_modes[i].led, i == active_mode);
+	}
+}
+
+static int procedures_set(uint8_t mode, bool enable)
+{
+	struct bt_le_cs_procedure_enable_param params = {
+		.config_id = mode,
+		.enable = enable ? BT_CONN_LE_CS_PROCEDURES_ENABLED
+				 : BT_CONN_LE_CS_PROCEDURES_DISABLED,
+	};
+	struct k_sem *done = enable ? &sem_procedures_enabled : &sem_procedures_disabled;
+	int err;
+
+	k_sem_reset(done);
+
+	err = bt_le_cs_procedure_enable(connection, &params);
+	if (err) {
+		return err;
+	}
+
+	return k_sem_take(done, K_SECONDS(5));
+}
+
+/* Switch the CS procedures to the requested mode, from the main thread. */
+static void mode_apply(uint8_t mode)
+{
+	int err;
+
+	if (mode == active_mode) {
+		return;
+	}
+
+	if (mode >= NUM_CHANNEL_MODES || !cs_config_ok[mode]) {
+		LOG_WRN("Mode %u not available", mode);
+		return;
+	}
+
+	if (active_mode != MODE_NONE) {
+		err = procedures_set(active_mode, false);
+		if (err) {
+			LOG_ERR("Failed to disable CS procedures of config %u (err %d)",
+				active_mode, err);
+			return;
+		}
+	}
+
+	err = procedures_set(mode, true);
+	if (err) {
+		LOG_ERR("Failed to enable CS procedures of config %u (err %d)", mode, err);
+		active_mode = MODE_NONE;
+		mode_leds_update();
+		return;
+	}
+
+	active_mode = mode;
+	mode_leds_update();
+	PRINT_LINE("MODE;%u;%u;%u\n", k_uptime_get_32(), mode, channel_modes[mode].n_channels);
+}
+
+static void button_handler(uint32_t button_state, uint32_t has_changed)
+{
+	uint32_t pressed = button_state & has_changed;
+
+	for (uint8_t i = 0; i < NUM_CHANNEL_MODES; i++) {
+		if (pressed & channel_modes[i].button_msk) {
+			atomic_set(&requested_mode, i);
+			k_sem_give(&sem_mode_request);
+		}
+	}
+
+	if (pressed & MARKER_BUTTON_MSK) {
+		/* Printed by the main thread: the system work queue must not wait for the
+		 * console while a PROC line is being printed.
+		 */
+		atomic_inc(&marker_requests);
+		k_sem_give(&sem_mode_request);
+	}
 }
 
 int main(void)
@@ -978,11 +1076,18 @@ int main(void)
 	if (IS_ENABLED(CONFIG_SAMPLE_RAS_INITIATOR_PROCEDURE_LINE)) {
 		printk("PROC;counter;uptime_ms;tx_dbm;rssi_init_dbm;rssi_refl_dbm;"
 		       "n_rssi_init;n_rssi_refl;ifft_m;phase_slope_m;rtt_m;de_quality;"
-		       "tone_quality;n_tones;n_tones_lost;"
+		       "tone_quality;n_tones;n_tones_lost;config_id;n_channels;"
 		       "[channel,antenna,qi_init,qi_refl,I_init,Q_init,I_refl,Q_refl]*n_tones\n");
 	}
+	printk("MODE;uptime_ms;config_id;n_channels\n");
+	printk("MARK;uptime_ms;count\n");
 
 	dk_leds_init();
+
+	err = dk_buttons_init(button_handler);
+	if (err) {
+		LOG_ERR("Buttons init failed (err %d)", err);
+	}
 
 	err = bt_enable(NULL);
 	if (err) {
@@ -1097,42 +1202,33 @@ int main(void)
 
 	k_sem_take(&sem_remote_capabilities_obtained, K_FOREVER);
 
-	struct bt_le_cs_create_config_params config_params;
+	uint8_t num_configs = NUM_CHANNEL_MODES;
 
-	cs_config_get(&config_params);
+	if (remote_num_config_supported < num_configs) {
+		LOG_WRN("Peer supports %u CS configurations, only the first modes are available",
+			remote_num_config_supported);
+		num_configs = remote_num_config_supported;
+	}
 
-	bt_le_cs_set_valid_chmap_bits(config_params.channel_map);
+	for (uint8_t mode = 0; mode < num_configs; mode++) {
+		struct bt_le_cs_create_config_params config_params;
 
-	/* Keep every other valid channel: 72 -> 36 channels. 
-	uint8_t valid_channel_count = 0;
-	uint8_t kept_channel_count = 0;
+		cs_config_get(&config_params, mode);
 
-	for (uint8_t ch = 0; ch < 80; ch++) {
-		if (!BT_LE_CS_CHANNEL_BIT_GET(config_params.channel_map, ch)) {
+		err = bt_le_cs_create_config(connection, &config_params,
+					     BT_LE_CS_CREATE_CONFIG_CONTEXT_LOCAL_AND_REMOTE);
+		if (err) {
+			LOG_ERR("Failed to create CS config %u (err %d)", mode, err);
 			continue;
 		}
 
-		if ((valid_channel_count % 2) != 0) {
-			BT_LE_CS_CHANNEL_BIT_SET_VAL(config_params.channel_map, ch, 0);
-		} else {
-			kept_channel_count++;
-		}
-		valid_channel_count++;
+		k_sem_take(&sem_config_created, K_FOREVER);
 	}
 
-	LOG_INF("CS channel map: %u valid channels, %u kept", valid_channel_count,
-		kept_channel_count);
-
-	*/
-
-	err = bt_le_cs_create_config(connection, &config_params,
-				     BT_LE_CS_CREATE_CONFIG_CONTEXT_LOCAL_AND_REMOTE);
-	if (err) {
-		LOG_ERR("Failed to create CS config (err %d)", err);
+	if (!cs_config_ok[INITIAL_MODE]) {
+		LOG_ERR("Initial CS configuration not created");
 		return 0;
 	}
-
-	k_sem_take(&sem_config_created, K_FOREVER);
 
 	err = bt_le_cs_security_enable(connection);
 	if (err) {
@@ -1149,8 +1245,8 @@ int main(void)
 	uint16_t desired_max_procedure_length =
 		acl_interval_in_proc_interval_units * (desired_procedure_interval - 1);
 
-	const struct bt_le_cs_set_procedure_parameters_param procedure_params = {
-		.config_id = CS_CONFIG_ID,
+	struct bt_le_cs_set_procedure_parameters_param procedure_params = {
+		.config_id = INITIAL_MODE,
 		.max_procedure_len = desired_max_procedure_length,
 		.min_procedure_interval = desired_procedure_interval,
 		.max_procedure_interval = desired_procedure_interval,
@@ -1165,38 +1261,34 @@ int main(void)
 		.snr_control_reflector = BT_LE_CS_SNR_CONTROL_NOT_USED,
 	};
 
-	err = bt_le_cs_set_procedure_parameters(connection, &procedure_params);
-	if (err) {
-		LOG_ERR("Failed to set procedure parameters (err %d)", err);
-		return 0;
+	for (uint8_t mode = 0; mode < NUM_CHANNEL_MODES; mode++) {
+		if (!cs_config_ok[mode]) {
+			continue;
+		}
+
+		procedure_params.config_id = mode;
+		err = bt_le_cs_set_procedure_parameters(connection, &procedure_params);
+		if (err) {
+			LOG_ERR("Failed to set procedure parameters of config %u (err %d)", mode, err);
+			cs_config_ok[mode] = false;
+		}
 	}
 
-	struct bt_le_cs_procedure_enable_param params = {
-		.config_id = CS_CONFIG_ID,
-		.enable = 1,
-	};
-
-	err = bt_le_cs_procedure_enable(connection, &params);
-	if (err) {
-		LOG_ERR("Failed to enable CS procedures (err %d)", err);
+	mode_apply(INITIAL_MODE);
+	if (active_mode == MODE_NONE) {
 		return 0;
 	}
 
 	while (true) {
-		k_sem_take(&sem_distance_estimate_updated, K_FOREVER);
+		k_sem_take(&sem_mode_request, K_FOREVER);
 
-		/* The PROC line already holds the estimates of each procedure. Printing the
-		 * sliding median from this thread could cut a PROC line in two.
-		 */
-		if (IS_ENABLED(CONFIG_SAMPLE_RAS_INITIATOR_PROCEDURE_LINE)) {
-			continue;
+		while (atomic_get(&marker_requests) > 0) {
+			atomic_dec(&marker_requests);
+			marker_count++;
+			PRINT_LINE("MARK;%u;%u\n", k_uptime_get_32(), marker_count);
 		}
 
-		for (uint8_t ap = 0; ap < MAX_AP; ap++) {
-			if (distance_estimate_buffers[ap].num_valid != 0) {
-				distance_estimates_print(ap);
-			}
-		}
+		mode_apply((uint8_t)atomic_get(&requested_mode));
 	}
 
 	return 0;
