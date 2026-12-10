@@ -6,9 +6,9 @@ nombre de canaux CS pendant la mesure**, sans redémarrer la carte ni la reconne
 
 | Bouton (DK) | Action | LED allumée |
 |---|---|---|
-| BUTTON0 | 72 canaux (configuration CS 0), **mode au démarrage** | LED1 |
-| BUTTON1 | 54 canaux (configuration CS 1) | LED2 |
-| BUTTON2 | 36 canaux (configuration CS 2) | LED3 |
+| BUTTON0 | 72 canaux (mode 0), **mode au démarrage** | LED1 |
+| BUTTON1 | 54 canaux (mode 1) | LED2 |
+| BUTTON2 | 36 canaux (mode 2) | LED3 |
 | BUTTON3 | écrit une ligne `MARK` (repère dans le log, ex. changement de position) | — |
 
 LED0 indique la connexion, comme dans le sample Nordic. Les noms sont ceux sérigraphiés sur
@@ -19,16 +19,20 @@ Le réflecteur ne change pas non plus : [`ras_reflector`](../ras_reflector).
 
 ## Fonctionnement
 
-- Au démarrage, l'initiateur crée **une configuration CS par nombre de canaux** (ID 0, 1, 2).
-  Le réflecteur les reçoit par la liaison Bluetooth (`LOCAL_AND_REMOTE`). Les paramètres de
-  procédure sont fixés pour chacune.
-- Un appui sur un bouton arrête les procédures de la configuration active, puis lance
-  celles de la configuration choisie. La connexion et la sécurité CS sont conservées.
+- Le SoftDevice Controller n'accepte **qu'une configuration CS par connexion** (« Multiple
+  Configurations per ACL » non supporté ; le réflecteur annonce `peer supports 1
+  configurations`). L'initiateur utilise donc une seule configuration (ID 0), envoyée au
+  réflecteur par la liaison Bluetooth (`LOCAL_AND_REMOTE`).
+- Un appui sur un bouton de mode arrête les procédures, supprime la configuration
+  (`bt_le_cs_remove_config`), la recrée avec la carte de canaux du mode choisi, refixe les
+  paramètres de procédure et relance les procédures. La connexion et la sécurité CS sont
+  conservées ; le réflecteur n'a rien à faire.
 - La LED du mode s'allume dès le démarrage et dès l'appui, même avant la connexion : le mode
   choisi est appliqué quand la mise en place CS est terminée. **LED0 éteinte = pas connecté
   au réflecteur** (aucune ligne `PROC` ni `MODE` tant que la connexion n'est pas établie).
-- Si le réflecteur annonce moins de 3 configurations possibles, seuls les premiers modes
-  sont créés ; les boutons des autres modes affichent un avertissement.
+- La LED montre le mode **demandé** dès l'appui, puis le mode **actif** une fois le changement
+  fait (toutes éteintes si le changement échoue : réappuyer). Pour vérifier un changement,
+  se fier à la ligne `MODE` et à `n_tones`, pas à la LED.
 
 ### Choix des canaux
 
@@ -60,25 +64,26 @@ Format de [`ras_initiator_oneline`](../ras_initiator_oneline/README.md#format-de
 avec **deux champs de plus** à la fin de l'en-tête (17 champs au lieu de 15) :
 
 ```
-PROC;counter;uptime_ms;tx_dbm;rssi_init_dbm;rssi_refl_dbm;n_rssi_init;n_rssi_refl;ifft_m;phase_slope_m;rtt_m;de_quality;tone_quality;n_tones;n_tones_lost;config_id;n_channels;<ton 1>;…;<ton n_tones>
+PROC;counter;uptime_ms;tx_dbm;rssi_init_dbm;rssi_refl_dbm;n_rssi_init;n_rssi_refl;ifft_m;phase_slope_m;rtt_m;de_quality;tone_quality;n_tones;n_tones_lost;mode;n_channels;<ton 1>;…;<ton n_tones>
 ```
 
 | # | Champ | Description |
 |---|---|---|
-| 15 | `config_id` | configuration CS utilisée par **cette** procédure (0, 1, 2) |
-| 16 | `n_channels` | nombre de canaux de cette configuration (72, 54, 36) |
+| 15 | `mode` | mode de canaux de **cette** procédure (0 = 72, 1 = 54, 2 = 36) |
+| 16 | `n_channels` | nombre de canaux de la carte renvoyée par le contrôleur (72, 54, 36) |
 
-`config_id` vient des résultats de la procédure elle-même : une procédure en cours au moment
-d'un changement de mode garde la bonne valeur. Chaque ton reste
+`mode` est celui de la configuration au début de la procédure ; une procédure mesurée avec
+la carte d'un mode précédent est écartée (`Ranging data of a previous mode dropped`). Le
+nombre de tones réellement reçus est `n_tones`. Chaque ton reste
 `channel,antenna,qi_init,qi_refl,I_init,Q_init,I_refl,Q_refl`.
 
 ### `MODE` — changement de mode
 
 ```
-MODE;uptime_ms;config_id;n_channels
+MODE;uptime_ms;mode;n_channels
 ```
 
-Écrite quand les procédures de la nouvelle configuration sont lancées, y compris au démarrage.
+Écrite seulement quand le changement a réussi (procédures relancées), y compris au démarrage.
 
 ### `MARK` — repère manuel (BUTTON3)
 
@@ -94,7 +99,7 @@ MARK;uptime_ms;count
 PROC_KEYS = ["counter", "uptime_ms", "tx_dbm", "rssi_init_dbm", "rssi_refl_dbm",
              "n_rssi_init", "n_rssi_refl", "ifft_m", "phase_slope_m", "rtt_m",
              "de_quality", "tone_quality", "n_tones", "n_tones_lost",
-             "config_id", "n_channels"]
+             "mode", "n_channels"]
 
 
 def parse_line(line):
@@ -109,7 +114,7 @@ def parse_line(line):
     if not f[1].isdigit():          # header line printed at startup
         return None
     if tag == "MODE;":
-        return "MODE", dict(zip(["uptime_ms", "config_id", "n_channels"], map(int, f[1:4])))
+        return "MODE", dict(zip(["uptime_ms", "mode", "n_channels"], map(int, f[1:4])))
     if tag == "MARK;":
         return "MARK", dict(zip(["uptime_ms", "count"], map(int, f[1:3])))
     head = dict(zip(PROC_KEYS, map(float, f[1:17])))
@@ -124,12 +129,10 @@ Pour regrouper les procédures par nombre de canaux, utiliser `n_channels` de ch
 
 ## Limites
 
-- **Non testé sur carte** : seule la compilation pour `nrf54l15dk/nrf54l15/cpuapp` a été
-  vérifiée. À vérifier en premier : la création des 3 configurations au démarrage (le
-  réflecteur doit en accepter au moins 3) et le changement de mode sans perte de connexion.
-- Le réflecteur ne fixe ses paramètres de procédure que pour la configuration 0. Si les
-  procédures des configurations 1 et 2 sont refusées, il faudra faire de même pour chaque
-  configuration dans `ras_reflector`.
+- **Testé sur carte le 10/12/2026** (une nRF54L15 DK comme initiateur, `ras_reflector`) :
+  72 → 54 → 36 canaux sans perte de connexion ; `n_tones` et le nombre de canaux distincts
+  suivent (72, 54, 36) ; 389 lignes `PROC` en ~50 s, toutes complètes sauf la dernière
+  (coupée par la fin de l'écoute). Le retour à 72 canaux par bouton n'a pas encore été observé.
 - Juste après un changement de mode, la première procédure peut être incomplète
   (`n_tones` < `n_channels`) : l'écarter à l'analyse.
 - Le volume série reste ~2 Ko par procédure à 72 canaux (~1 Ko à 36) : à 115200 bauds,
