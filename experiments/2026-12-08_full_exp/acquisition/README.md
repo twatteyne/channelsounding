@@ -24,19 +24,18 @@ $PY acq.py --init /dev/ttyACM1 --refl /dev/ttyACM3 --lpm /dev/ttyACM0 \
     --variant c72_tx0_s1 --procedures 200 --interactive --out raw
 ```
 
-Avec [`ras_initiator_oneline_mode`](../../../ras_initiator_oneline_mode) sur la nRF54L15 DK, la
-console de l'initiateur est à **1 Mbaud avec contrôle de flux RTS/CTS** (sans lui, la puce de
-débogage de la DK perd la plupart des octets des lignes `PROC`). Le réflecteur reste à 115200 :
+Avec [`ras_initiator_oneline_mode`](../../../ras_initiator_oneline_mode), garder les réglages
+par défaut : **115200 bauds, sans `--rtscts`**. Testé le 10/12/2026 sur une nRF54L15 DK :
+389 lignes `PROC` complètes en ~50 s (72, 54 et 36 canaux).
 
-```bash
-$PY acq.py --init /dev/ttyACM2 --baud 1000000 --rtscts \
-    --refl /dev/ttyACM4 --refl-baud 115200 --lpm /dev/ttyACM0 \
-    --variant c72_tx0_s1 --distance-cm 500 --procedures 200 --out raw
-```
-
-`--rtscts` ne s'applique qu'à l'initiateur ; `--refl-baud` vaut `--baud` s'il est omis.
-Ouvrir le port **avant** de lancer les mesures : avec le contrôle de flux, la carte peut attendre
-quand personne ne lit.
+- **Un seul programme sur le port** : deux lecteurs simultanés (moniteur série + `acq.py`, par
+  exemple) se partagent les octets et donnent des lignes `PROC` hachées.
+- **Ne pas passer la console de la DK en contrôle de flux** (`hw-flow-control` dans le
+  devicetree) : le pilote UART attend CTS sans limite de temps, la carte se bloque dès le
+  démarrage (aucune LED, aucun log) tant que la puce de débogage n'autorise pas l'envoi.
+- `--rtscts` (contrôle de flux côté PC, initiateur seulement) et `--refl-baud` (débit du
+  réflecteur, par défaut `--baud`) restent disponibles pour un autre firmware, mais ne servent
+  pas avec les firmwares actuels.
 
 Le run s'arrête après `--procedures N` procédures traitées (lignes `PWR` de `ras_initiator`
 ou `PROC` de `ras_initiator_oneline`), après `--duration S` secondes, ou avec `Ctrl+C`.
