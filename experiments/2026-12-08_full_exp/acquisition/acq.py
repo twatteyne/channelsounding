@@ -367,9 +367,9 @@ def main():
     p.add_argument("--refl", help="reflector serial port (optional)")
     p.add_argument("--lpm", help="LPM01A serial port (optional)")
     p.add_argument("--baud", type=int, default=115200, help="initiator console baud rate "
-                   "(ras_initiator_oneline_mode on the DK: 1000000)")
+                   "(ras_initiator on the nRF54L15 DK: 250000)")
     p.add_argument("--rtscts", action="store_true", help="RTS/CTS flow control on the initiator "
-                   "console (needed by ras_initiator_oneline_mode on the DK)")
+                   "console (not used by the current firmwares)")
     p.add_argument("--refl-baud", type=int, help="reflector console baud rate (default: --baud)")
     p.add_argument("--lpm-baud", type=int, default=3686400, help="LPM01A VCP baud rate")
     p.add_argument("--freq", default="10000", help="LPM01A sampling frequency (Hz, ascii_dec <= 10k-20k)")
