@@ -24,6 +24,20 @@ $PY acq.py --init /dev/ttyACM1 --refl /dev/ttyACM3 --lpm /dev/ttyACM0 \
     --variant c72_tx0_s1 --procedures 200 --interactive --out raw
 ```
 
+Avec [`ras_initiator_oneline_mode`](../../../ras_initiator_oneline_mode) sur la nRF54L15 DK, la
+console de l'initiateur est à **1 Mbaud avec contrôle de flux RTS/CTS** (sans lui, la puce de
+débogage de la DK perd la plupart des octets des lignes `PROC`). Le réflecteur reste à 115200 :
+
+```bash
+$PY acq.py --init /dev/ttyACM2 --baud 1000000 --rtscts \
+    --refl /dev/ttyACM4 --refl-baud 115200 --lpm /dev/ttyACM0 \
+    --variant c72_tx0_s1 --distance-cm 500 --procedures 200 --out raw
+```
+
+`--rtscts` ne s'applique qu'à l'initiateur ; `--refl-baud` vaut `--baud` s'il est omis.
+Ouvrir le port **avant** de lancer les mesures : avec le contrôle de flux, la carte peut attendre
+quand personne ne lit.
+
 Le run s'arrête après `--procedures N` procédures traitées (lignes `PWR` de `ras_initiator`
 ou `PROC` de `ras_initiator_oneline`), après `--duration S` secondes, ou avec `Ctrl+C`.
 L'état s'affiche en direct : procédures traitées, pertes, échantillons et courant moyen.
