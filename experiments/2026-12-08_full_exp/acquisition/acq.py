@@ -287,7 +287,7 @@ def wait_first_procedure(init, timeout_s):
     try:
         while not stop.is_set():
             if init.last_proc_mono is not None and init.last_proc_mono > t_start:
-                print(f"\r  initiator ready after {time.monotonic() - t_start:.1f} s" + " " * 30)
+                print(f"\r  initiator ready after {time.monotonic() - t_start:.1f} s".ljust(90))
                 return True
             el = time.monotonic() - t_start
             if timeout_s and el >= timeout_s:
