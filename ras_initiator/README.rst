@@ -28,8 +28,26 @@ Regular Channel Sounding procedures are set up, local subevent data is stored, a
 User interface
 **************
 
-The sample does not require user input and will scan for a device advertising with the GATT Ranging Service UUID.
-The first LED on the development kit will be lit when a connection has been established.
+The sample scans for a device advertising with the GATT Ranging Service UUID.
+The first LED (LED0) on the development kit is lit when a connection has been established.
+
+The number of CS channels is selected with the buttons (names printed on the nRF54L15 DK):
+
+* **BUTTON0**: 72 channels (2-22, 26-76), default at startup, LED1.
+* **BUTTON1**: 54 channels (3 out of every 4 valid channels), LED2.
+* **BUTTON2**: 36 channels (every other valid channel), LED3.
+* **BUTTON3**: prints a ``MARK;uptime_ms;count`` line (marker in the log).
+
+The SoftDevice Controller supports a single CS configuration per connection.
+A mode button disables the procedures, removes the configuration (``bt_le_cs_remove_config``), creates it again with the new channel map and enables the procedures.
+The connection and CS security are kept, and the reflector needs no change.
+The LED shows the requested mode at once, then the active mode (all off if the switch failed).
+A successful switch prints ``MODE;uptime_ms;mode;n_channels`` (mode 0: 72, 1: 54, 2: 36; ``n_channels`` is counted from the channel map returned by the controller).
+The sliding median of the ``Latest distance estimates`` line is reset at each switch, and ranging data measured with the previous channel map is dropped.
+
+The console of the nRF54L15 DK runs at **250000 baud** (``boards/nrf54l15dk_nrf54l15_cpuapp.overlay``): at 115200 baud only about 40 % of the 72-channel procedures reached the host.
+Tested on 2026-12-10: 72, 54 and 36 channels, 978 procedures with 977 received, 72/54/36 I/Q lines per procedure.
+Do not enable ``hw-flow-control`` on this console: the UART driver waits for CTS without timeout and the firmware blocks at boot.
 
 Building and running
 ********************
