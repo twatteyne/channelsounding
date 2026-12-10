@@ -24,18 +24,27 @@ $PY acq.py --init /dev/ttyACM1 --refl /dev/ttyACM3 --lpm /dev/ttyACM0 \
     --variant c72_tx0_s1 --procedures 200 --interactive --out raw
 ```
 
-Avec [`ras_initiator_oneline_mode`](../../../ras_initiator_oneline_mode), garder les réglages
-par défaut : **115200 bauds, sans `--rtscts`**. Testé le 10/12/2026 sur une nRF54L15 DK :
-389 lignes `PROC` complètes en ~50 s (72, 54 et 36 canaux).
+**Débits** : [`ras_initiator`](../../../ras_initiator) (depuis le 10/12/2026) a sa console à
+**250000 bauds** sur la nRF54L15 DK ; le réflecteur reste à 115200. Il faut donc séparer les débits :
+
+```bash
+$PY acq.py --init /dev/ttyACM2 --baud 250000 --refl /dev/ttyACM4 --refl-baud 115200 \
+    --lpm /dev/ttyACM0 --variant c72_tx0_s1 --distance-cm 500 --procedures 200 --out raw
+```
+
+À 115200 bauds, seules ~40 % des procédures à 72 canaux arrivaient (~2 ko de console par
+procédure, ~10 procédures/s) ; à 250000 bauds : 977 procédures reçues sur 978 (test du
+10/12/2026, 72, 54 et 36 canaux). [`ras_initiator_oneline_mode`](../../../ras_initiator_oneline_mode)
+reste à 115200 bauds (à 250000 bauds, sa sortie était corrompue).
 
 - **Un seul programme sur le port** : deux lecteurs simultanés (moniteur série + `acq.py`, par
-  exemple) se partagent les octets et donnent des lignes `PROC` hachées.
+  exemple) se partagent les octets et donnent des lignes hachées.
 - **Ne pas passer la console de la DK en contrôle de flux** (`hw-flow-control` dans le
   devicetree) : le pilote UART attend CTS sans limite de temps, la carte se bloque dès le
-  démarrage (aucune LED, aucun log) tant que la puce de débogage n'autorise pas l'envoi.
-- `--rtscts` (contrôle de flux côté PC, initiateur seulement) et `--refl-baud` (débit du
-  réflecteur, par défaut `--baud`) restent disponibles pour un autre firmware, mais ne servent
-  pas avec les firmwares actuels.
+  démarrage (aucune LED, aucun log).
+- `--rtscts` (contrôle de flux côté PC, initiateur seulement) ne sert pas avec les firmwares
+  actuels.
+- Les lignes `MODE` et `MARK` (changement de canaux par bouton) restent dans le log enregistré.
 
 Le run s'arrête après `--procedures N` procédures traitées (lignes `PWR` de `ras_initiator`
 ou `PROC` de `ras_initiator_oneline`), après `--duration S` secondes, ou avec `Ctrl+C`.
