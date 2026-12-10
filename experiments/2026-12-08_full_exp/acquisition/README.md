@@ -46,6 +46,15 @@ reste à 115200 bauds (à 250000 bauds, sa sortie était corrompue).
   actuels.
 - Les lignes `MODE` et `MARK` (changement de canaux par bouton) restent dans le log enregistré.
 
+**Attente de l'initiateur** : avant chaque run, `acq.py` attend une première ligne `PWR` (ou
+`PROC`), c'est-à-dire que l'initiateur soit connecté au réflecteur et mesure. Sans ça, un run
+lancé juste après un redémarrage de la carte (commande `htc` du LPM01A au lancement, reset,
+flash) donnait un log vide. L'attente dure au plus `--wait-timeout` s (120 par défaut ; 0 =
+sans limite ; -1 = ne pas attendre) ; `Ctrl+C` l'annule. Si rien n'arrive, le run n'est pas
+lancé (aucun fichier, code de sortie 1) : vérifier LED0, au besoin appuyer sur RESET du réflecteur.
+La ligne qui déclenche le départ n'est pas enregistrée. Pendant le run, `NO PROCEDURE FOR N s`
+s'affiche si aucune procédure n'arrive depuis plus de `--silence-warn` s (5 par défaut).
+
 Le run s'arrête après `--procedures N` procédures traitées (lignes `PWR` de `ras_initiator`
 ou `PROC` de `ras_initiator_oneline`), après `--duration S` secondes, ou avec `Ctrl+C`.
 L'état s'affiche en direct : procédures traitées, pertes, échantillons et courant moyen.

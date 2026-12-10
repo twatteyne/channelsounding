@@ -61,6 +61,8 @@ class NrfLogger(threading.Thread):
         self.stop_flag = threading.Event()
         self.fh = None
         self.lock = threading.Lock()
+        # monotonic time of the last PWR/PROC line, recorded or not (see wait_first_procedure)
+        self.last_proc_mono = None
         self.reset_counters()
 
     def reset_counters(self):
@@ -109,6 +111,8 @@ class NrfLogger(threading.Thread):
                 continue
             self._buf += data
             *lines, self._buf = self._buf.split(b"\n")
+            if any(PWR_RE.match(raw) for raw in lines):
+                self.last_proc_mono = time.monotonic()
             if not self.recording.is_set():
                 continue
             with self.lock:
@@ -268,7 +272,41 @@ def append_manifest(path, rows):
             w.writerow({k: r.get(k, "") for k in MANIFEST_COLS})
 
 
+def wait_first_procedure(init, timeout_s):
+    """Wait for a new PWR/PROC line from the initiator, i.e. CS procedures running.
+
+    After a reboot (LPM01A 'htc', reset, reflashing) the initiator prints nothing until it
+    is connected to the reflector: starting the run before gives an empty log.
+    Returns True when a procedure arrived, False on Ctrl+C or timeout (0 = no timeout).
+    """
+    t_start = time.monotonic()
+    if init.last_proc_mono is not None and init.last_proc_mono > t_start - 1.0:
+        return True
+    stop = threading.Event()
+    old = signal.signal(signal.SIGINT, lambda *_: stop.set())
+    try:
+        while not stop.is_set():
+            if init.last_proc_mono is not None and init.last_proc_mono > t_start:
+                print(f"\r  initiator ready after {time.monotonic() - t_start:.1f} s" + " " * 30)
+                return True
+            el = time.monotonic() - t_start
+            if timeout_s and el >= timeout_s:
+                print(f"\nno procedure from the initiator after {timeout_s:.0f} s: run not started "
+                      "(is LED0 on? reset the reflector)", file=sys.stderr)
+                return False
+            print(f"\r  waiting for the first procedure (PWR/PROC line), {el:5.1f} s "
+                  "[LED0 on? Ctrl+C = cancel]", end="", flush=True)
+            time.sleep(0.2)
+        print("\nrun cancelled", file=sys.stderr)
+        return False
+    finally:
+        signal.signal(signal.SIGINT, old)
+
+
 def one_run(args, loggers, lpm, distance_cm, note=""):
+    init = loggers.get("init")
+    if init and args.wait_timeout >= 0 and not wait_first_procedure(init, args.wait_timeout):
+        return None
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     start_wall = dt.datetime.now()
@@ -290,7 +328,6 @@ def one_run(args, loggers, lpm, distance_cm, note=""):
 
     stop = threading.Event()
     old = signal.signal(signal.SIGINT, lambda *_: stop.set())
-    init = loggers.get("init")
     t0 = time.monotonic()
     try:
         while not stop.is_set():
@@ -299,6 +336,9 @@ def one_run(args, loggers, lpm, distance_cm, note=""):
             msg = f"\r  {el:6.1f} s"
             if init:
                 msg += f" | proc {init.n_pwr:5d}  dropped {init.n_drop:5d}  aborted {init.n_abort:3d}"
+                silent = time.monotonic() - (init.last_proc_mono or t0)
+                if silent > args.silence_warn:
+                    msg += f" | NO PROCEDURE FOR {silent:4.0f} s"
             if lpm:
                 mean = lpm.sum_a / lpm.n if lpm.n else float("nan")
                 msg += f" | LPM {lpm.n:8d} samples, mean {mean * 1e3:7.3f} mA"
@@ -381,6 +421,11 @@ def main():
     p.add_argument("--duration", type=float, help="stop after N seconds")
     p.add_argument("--procedures", type=int, help="stop after N PWR/PROC lines (processed procedures) from the initiator")
     p.add_argument("--interactive", action="store_true", help="loop: ask distance, measure, repeat")
+    p.add_argument("--wait-timeout", type=float, default=120,
+                   help="before each run, wait for a PWR/PROC line from the initiator; give up after "
+                        "N s (default 120, 0 = wait forever, -1 = do not wait)")
+    p.add_argument("--silence-warn", type=float, default=5,
+                   help="during a run, warn when no procedure arrived for N s (default 5)")
     p.add_argument("--out", default="raw", help="output directory")
     args = p.parse_args()
     if not args.interactive and args.distance_cm is None:
@@ -399,7 +444,8 @@ def main():
         if lpm:
             lpm.configure()
         if not args.interactive:
-            one_run(args, loggers, lpm, args.distance_cm)
+            if one_run(args, loggers, lpm, args.distance_cm) is None:
+                sys.exit(1)
             return
         print("Interactive mode: Ctrl+C stops the current run; empty distance or 'q' quits.")
         while True:
