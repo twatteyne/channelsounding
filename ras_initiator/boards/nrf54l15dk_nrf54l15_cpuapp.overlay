@@ -15,3 +15,12 @@
 		multiplexing-mode = <0>;
 	};
 };
+
+/* ~2 kB of console output per procedure at 72 channels and ~10 procedures/s:
+ * 115200 baud only carried ~40 % of the procedures, 250000 baud carries them all
+ * (tested on 2026-12-10). No hw-flow-control: the UART driver would wait for CTS
+ * without timeout and block the firmware at boot.
+ */
+&uart20 {
+	current-speed = <250000>;
+};
