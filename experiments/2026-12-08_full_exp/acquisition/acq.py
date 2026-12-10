@@ -53,9 +53,10 @@ def now_prefix():
 class NrfLogger(threading.Thread):
     """Reads a nRF console line by line; writes lines only while `recording` is set."""
 
-    def __init__(self, name, port, baud):
+    def __init__(self, name, port, baud, rtscts=False):
         super().__init__(daemon=True, name=name)
-        self.ser = serial.Serial(port, baud, timeout=0.05)
+        self.rtscts = rtscts
+        self.ser = serial.Serial(port, baud, timeout=0.05, rtscts=rtscts)
         self.recording = threading.Event()
         self.stop_flag = threading.Event()
         self.fh = None
@@ -90,7 +91,7 @@ class NrfLogger(threading.Thread):
         while not self.stop_flag.is_set():
             time.sleep(0.5)
             try:
-                self.ser = serial.Serial(port, baud, timeout=0.05)
+                self.ser = serial.Serial(port, baud, timeout=0.05, rtscts=self.rtscts)
                 print(f"\n{self.name}: port {port} back", file=sys.stderr)
                 return
             except (serial.SerialException, OSError):
@@ -349,7 +350,8 @@ def one_run(args, loggers, lpm, distance_cm, note=""):
     meta = dict(stem=stem, distance_cm=distance_cm, variant=args.variant, note=note,
                 start_wall=start_wall.isoformat(), end_wall=end_wall.isoformat(),
                 monotonic_ns=t_mono, ports=dict(init=args.init, refl=args.refl, lpm=args.lpm),
-                nrf_baud=args.baud, lpm=dict(baud=args.lpm_baud, freq_hz=args.freq,
+                nrf_baud=args.baud, nrf_rtscts=args.rtscts, refl_baud=args.refl_baud,
+                lpm=dict(baud=args.lpm_baud, freq_hz=args.freq,
                                              volt_mv=args.volt_mv, extra=args.lpm_cmd),
                 manifest_rows=rows,
                 sync="software (host monotonic clock); LPM t_s=0 at 'start' ack")
@@ -364,7 +366,11 @@ def main():
     p.add_argument("--init", required=True, help="initiator serial port, e.g. /dev/ttyACM1")
     p.add_argument("--refl", help="reflector serial port (optional)")
     p.add_argument("--lpm", help="LPM01A serial port (optional)")
-    p.add_argument("--baud", type=int, default=115200, help="nRF console baud rate")
+    p.add_argument("--baud", type=int, default=115200, help="initiator console baud rate "
+                   "(ras_initiator_oneline_mode on the DK: 1000000)")
+    p.add_argument("--rtscts", action="store_true", help="RTS/CTS flow control on the initiator "
+                   "console (needed by ras_initiator_oneline_mode on the DK)")
+    p.add_argument("--refl-baud", type=int, help="reflector console baud rate (default: --baud)")
     p.add_argument("--lpm-baud", type=int, default=3686400, help="LPM01A VCP baud rate")
     p.add_argument("--freq", default="10000", help="LPM01A sampling frequency (Hz, ascii_dec <= 10k-20k)")
     p.add_argument("--volt-mv", type=int, default=1800,
@@ -380,10 +386,12 @@ def main():
     if not args.interactive and args.distance_cm is None:
         p.error("--distance-cm is required unless --interactive")
     args.freq = int(args.freq)
+    if args.refl_baud is None:
+        args.refl_baud = args.baud
 
-    loggers = {"init": NrfLogger("init", args.init, args.baud)}
+    loggers = {"init": NrfLogger("init", args.init, args.baud, args.rtscts)}
     if args.refl:
-        loggers["refl"] = NrfLogger("refl", args.refl, args.baud)
+        loggers["refl"] = NrfLogger("refl", args.refl, args.refl_baud)
     lpm = Lpm01a(args.lpm, args.lpm_baud, args.freq, args.volt_mv, args.lpm_cmd) if args.lpm else None
     for t in [*loggers.values(), *([lpm] if lpm else [])]:
         t.start()
