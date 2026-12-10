@@ -46,18 +46,6 @@ reste à 115200 bauds (à 250000 bauds, sa sortie était corrompue).
   actuels.
 - Les lignes `MODE` et `MARK` (changement de canaux par bouton) restent dans le log enregistré.
 
-**Alimentation de la carte par le LPM01A** (testé le 10/12/2026, DK alimentée par le LPM01A, sonde
-de débogage comprise) : `htc` et `volt get` ne coupent pas l'alimentation ; `volt <x>` la coupe
-jusqu'au `pwr on` suivant ; `hrc` la coupe et fait oublier la tension (retour à ~3 V). Chaque coupure
-redémarre le nRF54L15 **et** fait disparaître son port USB. Donc :
-
-- au lancement, `acq.py` lit la tension (`volt get`) et n'envoie `volt` que si elle diffère de
-  `--volt-mv` de plus de 50 mV : seul le **premier lancement** (ou celui qui suit un `hrc`, un
-  débranchement du LPM01A) redémarre la carte ;
-- en fin de script, le LPM01A **reste piloté par le PC et la carte reste alimentée** ; `--release`
-  rend la main au LPM01A (`hrc`), ce qui éteint la carte. À utiliser en fin de journée, ou avant
-  d'ouvrir STM32CubeMonitor-Power.
-
 **Attente de l'initiateur** : avant chaque run, `acq.py` attend une première ligne `PWR` (ou
 `PROC`), c'est-à-dire que l'initiateur soit connecté au réflecteur et mesure. Sans ça, un run
 lancé juste après un redémarrage de la carte (commande `htc` du LPM01A au lancement, reset,
@@ -88,8 +76,8 @@ Les noms suivent `AAAAMMJJ-HHMMSS_dXXXXcm_<variante>` :
 - Synchronisation **logicielle** (latence USB de quelques ms à quelques dizaines de ms). Elle suffit
   pour l'énergie d'un run, pas pour découper l'énergie de chaque procédure. Pour ça, il faut un GPIO
   (protocole v2, §9 F6).
-- Commandes LPM01A utilisées : `htc`, `volt get`, `volt`, `pwr on`, `pwrend on`, `format ascii_dec`,
-  `freq`, `acqtime 0`, `start`, `stop`, et `hrc` avec `--release`. Le débit par défaut est 3 686 400 bauds. **Script testé uniquement sur un LPM01A
+- Commandes LPM01A utilisées : `htc`, `format ascii_dec`, `freq`, `acqtime 0`, `volt`, `start`,
+  `stop`, `hrc`. Le débit par défaut est 3 686 400 bauds. **Script testé uniquement sur un LPM01A
   simulé** : vérifier avec le vrai matériel (manuel UM2269) le débit, les réponses `ack`, la fréquence
   max en `ascii_dec`, et surtout que **l'alimentation de la carte n'est pas coupée** entre deux runs
   (sinon la carte redémarre et la connexion CS est perdue).

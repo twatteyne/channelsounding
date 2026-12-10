@@ -171,27 +171,9 @@ class Lpm01a(threading.Thread):
             print(f"warning: {e}", file=sys.stderr)
             return False
 
-    def volt_get_mv(self):
-        """Supply voltage reported by 'volt get' ("ack volt get 2980-03" = 2.980 V), or None."""
-        try:
-            m = re.search(rb"volt get (\d+)-(\d+)", self.cmd("volt get"))
-        except RuntimeError:
-            return None
-        return int(m.group(1)) * 10.0 ** (3 - int(m.group(2))) if m else None
-
     def configure(self):
-        # Tested on 2026-12-10 (DK powered by the LPM01A): 'htc' and 'volt get' keep the
-        # target powered; 'volt <x>' switches it off until 'pwr on'; 'hrc' switches it off
-        # and the voltage setting is lost (back to ~3 V). Each cut reboots the nRF54L15
-        # and its debug probe, so 'volt' is only sent when the voltage is not right.
         self.cmd("htc")
-        cur = self.volt_get_mv()
-        if cur is None or abs(cur - self.volt_mv) > 50:
-            print(f"LPM01A: supply {cur if cur is None else round(cur)} mV -> {self.volt_mv} mV "
-                  "(the target restarts)")
-            self.cmd(f"volt {self.volt_mv}m")
-        else:
-            print(f"LPM01A: supply already at {cur:.0f} mV, not set again (no restart)")
+        self.cmd(f"volt {self.volt_mv}m")
         # Keep the target powered: by default ('pwr auto') the LPM01A switches the
         # target off when the host takes control and after each acquisition, which
         # reboots the nRF54L15 and breaks the CS connection (seen on 2026-12-08).
@@ -445,9 +427,6 @@ def main():
     p.add_argument("--silence-warn", type=float, default=5,
                    help="during a run, warn when no procedure arrived for N s (default 5)")
     p.add_argument("--out", default="raw", help="output directory")
-    p.add_argument("--release", action="store_true",
-                   help="hand the LPM01A back ('hrc') at exit: this switches the target off and "
-                        "the next launch restarts it (default: keep it in host control, powered)")
     args = p.parse_args()
     if not args.interactive and args.distance_cm is None:
         p.error("--distance-cm is required unless --interactive")
@@ -482,10 +461,8 @@ def main():
             input(f"Ready for d = {d} cm, variant {args.variant}. Enter to start...")
             one_run(args, loggers, lpm, d, note)
     finally:
-        if lpm and args.release:
+        if lpm:
             lpm.release()
-        elif lpm:
-            print("LPM01A left in host control, target powered (--release to hand it back)")
         for t in [*loggers.values(), *([lpm] if lpm else [])]:
             t.stop_flag.set()
         time.sleep(0.2)
