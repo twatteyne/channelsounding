@@ -1,0 +1,37 @@
+20261210-090146_d0100cm_c72_tx0_s1: rejeté: < 20 procédures
+20261210-090738_d0100cm_c72_tx0_s1: rejeté: canaux réels 0; seulement 69 procédures valides; 44 % reçues; rythme 0.2/s
+20261210-092901_d0100cm_c72_tx0_s1: rejeté: canaux réels 1; seulement 41 procédures valides; rythme 0.0/s
+20261210-093348_d0100cm_c54_tx0_s1: rejeté: canaux réels 0; seulement 56 procédures valides; 23 % reçues; rythme 0.9/s
+20261210-100555_d0100cm_c54_tx0_s1: rejeté: < 20 procédures
+20261210-100633_d0100cm_c54_tx0_s1: rejeté: < 20 procédures
+20261210-101621_d0120cm_c72_tx0_s1: rejeté: canaux réels 0; seulement 9 procédures valides; -82 % reçues; rythme -1.3/s
+20261210-101705_d0120cm_c72_tx0_s1: rejeté: < 20 procédures
+20261210-103434_d0200cm_c72_tx0_s1: rejeté: < 20 procédures
+20261210-103932_d0200cm_c54_tx0_s1: rejeté: < 20 procédures
+20261210-104407_d0200cm_c36_tx0_s1: rejeté: < 20 procédures
+20261210-104454_d0200cm_c36_tx0_s1: rejeté: canaux réels 0; seulement 12 procédures valides; 10 % reçues
+20261210-104542_d0200cm_c36_tx0_s1: rejeté: canaux réels 4; seulement 28 procédures valides; 6 % reçues
+20261210-104725_d0200cm_c36_tx0_s1: rejeté: canaux réels 0; seulement 20 procédures valides; 7 % reçues
+20261210-104900_d0200cm_c36_tx0_s1: rejeté: < 20 procédures
+20261210-105552_d0480cm_c54_tx0_s1: rejeté: < 20 procédures
+20261210-105826_d0480cm_c54_tx0_s1: rejeté: < 20 procédures
+20261210-110416_d0500cm_c72_tx0_s1: rejeté: < 20 procédures
+20261210-110640_d0500cm_c72_tx0_s1: rejeté: < 20 procédures
+20261210-110659_d0500cm_c72_tx0_s1: rejeté: < 20 procédures
+20261210-110738_d0500cm_c72_tx0_s1: rejeté: canaux réels 0; seulement 17 procédures valides; rythme 0.6/s
+20261210-110845_d0500cm_c72_tx0_s1: rejeté: < 20 procédures
+20261210-111501_d0500cm_c54_tx0_s1: rejeté: < 20 procédures
+20261210-111538_d0500cm_c54_tx0_s1: OK (reclassé c72 (étiquette c54))
+20261210-111644_d0500cm_c36_tx0_s1: rejeté: < 20 procédures
+20261210-111716_d0500cm_c36_tx0_s1: rejeté: < 20 procédures
+20261210-111912_d0500cm_c36_tx0_s1: rejeté: < 20 procédures
+20261210-112028_d0500cm_c36_tx0_s1: rejeté: < 20 procédures
+20261210-112053_d0500cm_c36_tx0_s1: rejeté: < 20 procédures
+20261210-112122_d0500cm_c36_tx0_s1: rejeté: < 20 procédures
+20261210-121137_d0500cm_c36_tx0_s1: OK (reclassé c72 (étiquette c36))
+20261210-121740_d0520cm_c72_tx0_s1: OK (84 % reçues)
+20261210-121846_d0520cm_c72_tx0_s1: OK (87 % reçues)
+20261210-122653_d0520cm_c36_tx0_s1: OK (reclassé c72 (étiquette c36))
+20261210-125450_d1980cm_c72_tx0_s1: OK (84 % reçues)
+20261210-125540_d1980cm_c72_tx0_s1: OK (88 % reçues)
+20261210-131411_d2000cm_c36_tx0_s1: OK (reclassé c72 (étiquette c36))

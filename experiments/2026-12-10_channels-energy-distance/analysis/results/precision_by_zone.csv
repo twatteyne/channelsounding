@@ -1,0 +1,23 @@
+est,ch,zone,biais,sigma,rmse,rmse_cal
+FFT (par procédure),36,0.8-5 m,1.53,6.08,6.36,6.5
+FFT (par procédure),36,10-20 m,0.6,0.85,1.18,2.67
+FFT (par procédure),54,0.8-5 m,0.85,0.27,0.89,0.34
+FFT (par procédure),54,10-20 m,0.54,0.2,0.58,0.3
+FFT (par procédure),72,0.8-5 m,0.87,0.22,0.9,0.29
+FFT (par procédure),72,10-20 m,0.53,0.28,0.62,0.38
+Nordic IFFT (par procédure),36,0.8-5 m,0.6,0.33,0.74,0.49
+Nordic IFFT (par procédure),36,10-20 m,0.55,0.3,0.64,0.34
+Nordic IFFT (par procédure),54,0.8-5 m,0.56,0.31,0.71,0.51
+Nordic IFFT (par procédure),54,10-20 m,0.5,0.42,0.67,0.46
+Nordic IFFT (par procédure),72,0.8-5 m,0.57,0.3,0.72,0.5
+Nordic IFFT (par procédure),72,10-20 m,0.47,0.48,0.71,0.52
+"Nordic phase slope (par procédure, 54/72 seulement)",54,0.8-5 m,1.16,0.32,1.21,1.29
+"Nordic phase slope (par procédure, 54/72 seulement)",54,10-20 m,3.48,0.8,3.58,1.67
+"Nordic phase slope (par procédure, 54/72 seulement)",72,0.8-5 m,1.16,0.15,1.18,1.22
+"Nordic phase slope (par procédure, 54/72 seulement)",72,10-20 m,3.31,0.7,3.38,1.42
+"Slope (LS, par procédure)",36,0.8-5 m,0.9,0.37,0.99,0.39
+"Slope (LS, par procédure)",36,10-20 m,0.57,0.38,0.69,0.5
+"Slope (LS, par procédure)",54,0.8-5 m,0.85,0.33,0.92,0.37
+"Slope (LS, par procédure)",54,10-20 m,0.61,0.74,0.96,0.81
+"Slope (LS, par procédure)",72,0.8-5 m,0.87,0.22,0.9,0.27
+"Slope (LS, par procédure)",72,10-20 m,0.57,0.74,0.95,0.83
