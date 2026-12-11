@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Step 2: completeness of the campaign (2026-12-10, and 2026-12-11 for 4.9 to 5.2 m).
+"""Step 2: completeness of the campaign (2026-12-10, and 2026-12-11 for 5.0 m).
 
-Grid: 14 distances x 3 channel configurations (72, 54, 36) x 3 runs targeted.
+Grid: 10 distances x 3 channel configurations (72, 54, 36) x 3 runs targeted.
 For each cell: usable runs (status ok, channel count read in the log), unreadable runs present,
 runs deleted by the team (in an acq.py manifest but neither in raw/ nor in raw/autres/, with their
 hand-typed label), runs moved to raw/autres/ (exclusion_log.csv), and status `complete`

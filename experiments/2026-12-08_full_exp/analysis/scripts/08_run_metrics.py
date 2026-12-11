@@ -33,8 +33,8 @@ def load() -> pd.DataFrame:
     d = pd.read_csv(RESULTS / "procedures.csv")
     d["start"] = d["run"].str[9:15]
     d["session"] = d["run"].str[:8]                           # 20261210 or 20261211
-    # repeats recorded later in the same session: 2026-12-10 13:58-14:13, and the 5.2 m runs of
-    # 2026-12-11 17:53-17:56 (after the incident of 17:45-17:48)
+    # repeats recorded later in the same session: 2026-12-10 13:58-14:13 (the 2026-12-11 rule matched
+    # the 5.2 m runs of 17:53-17:56, now left out of the analysis: it selects nothing)
     d["repeat_pm"] = (((d["session"] == "20261210") & (d["start"] >= "135800"))
                       | ((d["session"] == "20261211") & (d["start"] >= "175000"))).astype(int)
     long = []

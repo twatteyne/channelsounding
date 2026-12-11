@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Step 5e: robustness of the accuracy numbers to the calibration and to the 4.9-5.2 m runs.
+"""Step 5e: robustness of the accuracy numbers to the calibration and to the 5.0 m runs.
 
 Answers the review of the paper draft (2026-12-11):
 - accuracy with and without calibration, and with an offset estimated out of sample;
-- accuracy over the 14 distances and without 4.9-5.2 m (session of 2026-12-11), plus that session
-  alone, and the 5.2 m runs before (17:37-17:44) and after (17:53-17:56) the incident of 17:45;
+- accuracy over the 10 distances and without 5.0 m (the only distance from the session of
+  2026-12-11), plus 5.0 m alone;
 - duration model T(N) = T0 + N * T_channel and the fitted vs measured energy values.
 
 Firmware runs only (no emulated subset). Error of a procedure: e = estimate - declared distance -
@@ -27,7 +27,7 @@ import pandas as pd
 from common import RESULTS
 
 FAR = (10.0, 15.0, 19.8, 20.0, 20.2)
-ZONE = (4.9, 5.0, 5.1, 5.2)      # session of 2026-12-11
+ZONE = (5.0,)      # session of 2026-12-11
 ESTIMATORS = {"ifft": "cs_de IFFT", "slope": "LS slope"}
 CALS = ("raw", "far_in", "far_lodo", "one_m_loro")
 
@@ -88,11 +88,9 @@ def main() -> None:
     runs = pd.concat(runs, ignore_index=True)
 
     sets = {
-        "14 distances": lambda r: r,
-        "without 4.9-5.2 m": lambda r: r[~r.distance_m.isin(ZONE)],
-        "4.9-5.2 m (2026-12-11)": lambda r: r[r.distance_m.isin(ZONE)],
-        "5.2 m, 17:37-17:44": lambda r: r[(r.distance_m == 5.2) & (r.late == 0)],
-        "5.2 m, 17:53-17:56": lambda r: r[(r.distance_m == 5.2) & (r.late == 1)],
+        "10 distances": lambda r: r,
+        "without 5.0 m": lambda r: r[~r.distance_m.isin(ZONE)],
+        "5.0 m (2026-12-11)": lambda r: r[r.distance_m.isin(ZONE)],
         "10-20.2 m only": lambda r: r[r.distance_m.isin(FAR)],
     }
     rows = []
