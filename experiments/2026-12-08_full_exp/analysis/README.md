@@ -168,6 +168,69 @@ Ces valeurs sont cohérentes avec l'analyse du 10/12 (0,38 ; 0,53 ; 0,63 mJ).
 - **Dispersion** : σ robuste (1,4826 × MAD) dans un run, car l'IFFT de `cs_de` rend des valeurs
   posées sur des cases de 0,293 m (c / 2·512 MHz) et des valeurs aberrantes.
 
+#### Découpage de l'énergie par phase (S2)
+
+Le but est de séparer, dans l'énergie consommée par l'**initiateur** pendant une procédure, ce qui
+sert à l'échange avec le réflecteur de ce qui sert à la journalisation (console) ou à l'attente.
+Le réflecteur n'est pas mesuré. Code : `scripts/09_energy_profile.py`, fonction `phases()`.
+
+**1. Profil moyen d'une procédure.**
+
+- Pour chaque run, le courant du LPM01A (10 kHz, 15 s = 150 procédures) est replié sur la période
+  de procédure : les 150 périodes de 100 ms sont superposées et moyennées, en 1000 cases de 0,1 ms.
+- La période exacte est cherchée entre 99,8 et 100,2 ms ; on garde celle qui donne le profil le plus
+  net.
+- Le profil est ensuite décalé pour que le burst CS commence à 5 ms (figure S2a).
+
+**2. Repérage des phases**, par des seuils de courant et par leur position dans le temps :
+
+| Phase | Repérage | Ce que c'est |
+|---|---|---|
+| repos (plancher) | médiane du courant entre 1 ms après le burst CS et 19,5 ms | CPU endormi, radio coupée (~0,4 mA) |
+| burst CS | plus long bloc > 4 mA à partir de 5 ms (trous < 1 ms fusionnés) | échange des tons avec le réflecteur, canal par canal |
+| transfert RAS | du premier pic après 20,5 ms à la fin du bloc > 4 mA qui suit | réception par l'initiateur des résultats du réflecteur ; durée qui croît avec N |
+| événements de connexion | 4 pics tous les 20 ms (~1,6 / 41,6 / 61,6 / 81,6 ms), fenêtre −2,0 à +0,7 ms | maintien du lien BLE, réveil du CPU compris |
+| console | plateau continu > plancher + 1,5 mA après le RAS, jusqu'au burst suivant | impression des lignes I/Q sur l'UART à 250000 bauds (~3 mA) |
+| reste | tout le reste | petits réveils, traitements |
+
+**3. Énergie.**
+
+- Énergie d'une portion = 1,8 V × courant × durée.
+- Repos = plancher × 100 ms : la consommation minimale, présente sur toute la période.
+- Chaque autre phase ne compte que le courant **au-dessus du plancher**, pour ne pas compter le
+  repos deux fois.
+- Le pic d'un événement de connexion est mesuré au-dessus du courant juste avant et juste après. Si
+  l'événement tombe pendant la console, le plateau sous le pic reste compté dans la console.
+- Contrôle : la somme des phases redonne l'énergie totale du run (écart < 0,02 µJ).
+
+**4. Deux cas particuliers.**
+
+- **La console déborde à 72 canaux** : le plateau ne finit pas avant le burst suivant.
+  - Sa durée réelle est estimée à partir des octets imprimés par procédure : texte des lignes + CRLF,
+    10 bits par octet à 250000 bauds. Par exemple, 2003 octets donnent 80 ms.
+  - Ce calcul est vérifié à 36 et 54 canaux : 43,0 ms calculées contre 43,4 ms visibles, et
+    61,6 ms contre 62,5 ms.
+  - À 72 canaux, la différence (~1,7 ms) est du temps de console superposé au burst CS. Elle est
+    retirée du burst et ajoutée à la console (`console_overlap_ms`).
+- **Console en retard** : dans 6 runs C72 sur 40, la console n'a pas fini avant la procédure
+  suivante.
+  - Le creux de repos n'existe plus (plancher > 0,8 mA), donc les phases ne sont pas séparables.
+  - Ces runs sont marqués (`console_backlog`), exclus du découpage et gardés dans l'énergie totale.
+
+**5. Lecture.**
+
+- **Part de l'initiateur dans l'échange** = burst CS + transfert RAS + événements de connexion.
+  C'est ce que coûte le ranging à l'initiateur.
+- Console et repos sont des coûts du banc de mesure et de l'attente : on les isole pour qu'ils ne
+  faussent pas la comparaison entre 72, 54 et 36 canaux.
+
+**Limites.**
+
+- Les frontières des phases viennent de seuils (4 mA, plancher + 1,5 mA) appliqués à un profil
+  moyen : elles sont approximatives, à quelques dizaines de µs près.
+- L'attribution du second burst au transfert RAS est une déduction (il suit la procédure et
+  s'allonge avec N), sans trace radio pour la confirmer.
+
 ### Figures proposées (2 principales, 5 secondaires)
 
 | | Figure | Question | Produite |
