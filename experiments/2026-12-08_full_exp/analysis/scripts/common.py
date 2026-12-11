@@ -34,7 +34,8 @@ CHANNEL_MAPS = {
     36: [c for k, c in enumerate(C72) if k % 2 == 0],   # 0x0AAAAAAAAAAAA8555554
 }
 
-DISTANCES_CM = [80, 100, 120, 200, 480, 500, 520, 1000, 1500, 1980, 2000, 2020]
+# 5.0 and 5.2 m: session of 2026-12-11 (with 4.9 and 5.1 m), which replaces 2026-12-10 there
+DISTANCES_CM = [80, 100, 120, 200, 480, 490, 500, 510, 520, 1000, 1500, 1980, 2000, 2020]
 CONFIGS = [72, 54, 36]
 RUNS_TARGET = 3
 
