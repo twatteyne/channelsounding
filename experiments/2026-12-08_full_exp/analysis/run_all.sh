@@ -9,3 +9,4 @@ PY="${PY:-$HOME/.pyenv/versions/3.13.9/bin/python}"
 "$PY" 01_relabel.py --check     # labels and meta.json must already be fixed (control only)
 "$PY" 02_manifest.py            # acquisition/raw/manifest.csv
 "$PY" 03_completeness.py > ../results/completeness.md   # step 2
+"$PY" 04_list_premode.py         # step 4a
