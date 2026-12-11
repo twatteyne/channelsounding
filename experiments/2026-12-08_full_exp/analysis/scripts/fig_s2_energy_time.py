@@ -4,8 +4,8 @@
 (a) Mean current over one 100 ms procedure period (median over the runs of each configuration,
     profiles aligned on the start of the CS burst), first 40 ms.
 (b) Energy per procedure vs number of channels: one marker per run (whole period, console
-    output included) and CS burst only, linear fits; grey: savings predicted by the simulation
-    report (reflector, Schex et al.) applied to the measured 72-channel value.
+    output included) and CS burst only, linear fits. Measurements only (the simulation is compared
+    in fig_sim_comparison.py).
 Output: results/figures/fig_s2_energy_time.pdf/.png
 """
 from __future__ import annotations
@@ -14,16 +14,14 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from common import EXP, RESULTS
-from figstyle import COLUMN_IN, SIM_COLOR, STYLE, save
+from common import RESULTS
+from figstyle import COLUMN_IN, STYLE, save
 
 
 def main() -> None:
     prof = pd.read_csv(RESULTS / "energy_profile_mean.csv")
     runs = pd.read_csv(RESULTS / "energy_runs.csv")
     fit = pd.read_csv(RESULTS / "energy_fit.csv").set_index("quantity")
-    sim = pd.read_csv(EXP / "analysis" / "simulation_reference.csv")
-    gain = sim[sim.item == "energy_gain_vs_c72"].set_index("condition").value
 
     fig, (a, b) = plt.subplots(2, 1, figsize=(COLUMN_IN, 3.7),
                                gridspec_kw={"hspace": 0.55})
@@ -50,9 +48,6 @@ def main() -> None:
             v = runs[runs.n_channels == n][col]
             b.scatter(n + np.random.default_rng(n).uniform(-1.2, 1.2, len(v)), v, s=8,
                       marker=marker, color=color, alpha=0.6, linewidths=0, zorder=3)
-    e72 = runs[runs.n_channels == 72].e_proc_mj.median()
-    b.plot(nn, [e72 * (1 - gain["C36"]), e72 * (1 - gain["C54"]), e72], color=SIM_COLOR, ls=":",
-           marker="x", ms=4, lw=1, label="simulation savings (scaled)")
     b.set_xticks(nn)
     b.set_xlabel("Number of channels N")
     b.set_ylabel("Energy per procedure (mJ)")
