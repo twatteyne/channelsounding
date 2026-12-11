@@ -1,0 +1,10 @@
+# Data of 2026-12-10 (1.7 GB) is not versioned: only manifests, logs and READMEs are.
+acquisition/raw_original_*/
+acquisition/raw/*
+!acquisition/raw/README.md
+!acquisition/raw/manifest.csv
+!acquisition/raw/manifest_acq_original.csv
+!acquisition/raw/relabel_log.csv
+acquisition/trimmed/*
+!acquisition/trimmed/manifest.csv
+__pycache__/
