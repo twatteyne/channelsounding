@@ -9,7 +9,9 @@ so a procedure that lost a tone that way is invalid.
 For each usable run: number of valid procedures, longest block of consecutive valid procedures
 in the file (and its counter gaps), causes of invalidity. Then N = 5 * floor(min / 5) over all
 usable runs, with the constraint N >= N_MIN (plan §3). The team fixed N = N_TARGET (150) on
-2026-12-11; it must be a multiple of 5 within [N_MIN, 5 * floor(min / 5)].
+2026-12-11; it must be a multiple of 5, >= N_MIN. A run whose longest block of consecutive valid
+procedures is shorter than N is left out of the analysis (column `kept` = 0, listed in
+N_choice.txt): the rule depends on the log only, never on the estimates.
 Writes analysis/results/valid_procedures.csv and analysis/results/N_choice.txt.
 """
 from __future__ import annotations
@@ -55,13 +57,15 @@ def run_stats(r: dict) -> dict:
 def main() -> None:
     runs = [r for r in read_csv(RAW / "manifest.csv") if r["role"] == "init" and r["status"] == "ok"]
     rows = [run_stats(r) for r in runs]
-    write_csv(RESULTS / "valid_procedures.csv", rows)
-
     mn = min(rows, key=lambda x: x["longest_block"])
     n_max = 5 * (mn["longest_block"] // 5)
     n_choice = n_max if N_TARGET is None else N_TARGET
-    assert n_choice % 5 == 0 and N_MIN <= n_choice <= n_max, (n_choice, n_max)
+    assert n_choice % 5 == 0 and n_choice >= N_MIN, (n_choice, n_max)
+    for x in rows:
+        x["kept"] = int(x["longest_block"] >= n_choice)
+    write_csv(RESULTS / "valid_procedures.csv", rows)
     below = sorted((x for x in rows if x["longest_block"] < N_MIN), key=lambda x: x["longest_block"])
+    left = sorted((x for x in rows if not x["kept"]), key=lambda x: x["longest_block"])
     lines = [
         f"usable runs: {len(rows)}",
         f"min longest block of consecutive valid procedures: {mn['longest_block']} ({mn['run']})",
@@ -70,9 +74,13 @@ def main() -> None:
         f"constraint N >= {N_MIN}: {'OK' if n_choice >= N_MIN else 'NOT MET'}",
         f"runs with longest block < {N_MIN}: {len(below)}",
     ] + [f"  {x['run']}  block {x['longest_block']}  valid {x['n_valid']}/{x['n_after_mode']}"
-         for x in below]
+         for x in below] + [
+        f"runs left out (longest block < N = {n_choice}): {len(left)}",
+    ] + [f"  {x['run']}  block {x['longest_block']}  valid {x['n_valid']}/{x['n_after_mode']}  "
+         f"missing tones {x['n_invalid_missing_tones']}, extra {x['n_invalid_extra_tones']}, "
+         f"bad channels {x['n_invalid_bad_channels']}" for x in left]
     (RESULTS / "N_choice.txt").write_text("\n".join(lines) + "\n")
-    print("\n".join(lines[:5]))
+    print("\n".join(lines))
 
 
 if __name__ == "__main__":

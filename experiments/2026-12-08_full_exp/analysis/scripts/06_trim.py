@@ -124,10 +124,21 @@ def check(rows: list[dict], n_keep: int) -> None:
 def main() -> None:
     n_keep = int(next(l for l in (RESULTS / "N_choice.txt").read_text().splitlines()
                       if l.startswith("N = ")).split()[2])
-    runs = [r for r in read_csv(RAW / "manifest.csv") if r["role"] == "init" and r["status"] == "ok"]
+    kept = {r["run"] for r in read_csv(RESULTS / "valid_procedures.csv") if r["kept"] == "1"}
+    runs = [r for r in read_csv(RAW / "manifest.csv")
+            if r["role"] == "init" and r["status"] == "ok" and r["run"] in kept]
     rows = [trim_run(r, n_keep) for r in runs]
     write_csv(TRIMMED / "manifest.csv", rows)
     check(rows, n_keep)
+    # trimmed files of runs no longer analysed (moved to raw/autres/ or left out): moved, not deleted
+    names = {f"{r['run']}{suf}" for r in rows for suf in ("_init.txt", "_lpm.csv")}
+    stale = [f for f in TRIMMED.iterdir() if f.is_file() and f.name != "manifest.csv"
+             and f.name not in names]
+    if stale:
+        (TRIMMED / "autres").mkdir(exist_ok=True)
+        for f in stale:
+            f.rename(TRIMMED / "autres" / f.name)
+        print(f"{len(stale)} trimmed files of runs no longer analysed moved to trimmed/autres/")
 
     ratio = np.array([float(x["window_over_expected"]) for x in rows])
     print(f"{len(rows)} runs trimmed to N = {n_keep} procedures (re-read: all valid)")

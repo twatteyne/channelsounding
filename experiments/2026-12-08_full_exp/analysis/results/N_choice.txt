@@ -1,6 +1,8 @@
-usable runs: 112
-min longest block of consecutive valid procedures: 171 (20261210-130631_d2000cm_c72_tx0_s1)
-5 * floor(min / 5) = 170 (upper bound)
+usable runs: 129
+min longest block of consecutive valid procedures: 122 (20261211-173849_d0520cm_c72_tx0_s1)
+5 * floor(min / 5) = 120 (upper bound)
 N = 150 (fixed by the team, N_TARGET)
 constraint N >= 100: OK
 runs with longest block < 100: 0
+runs left out (longest block < N = 150): 1
+  20261211-173849_d0520cm_c72_tx0_s1  block 122  valid 298/301  missing tones 3, extra 0, bad channels 0
