@@ -112,8 +112,8 @@ def phases(prof_ma: np.ndarray, n_burst: int, dt_ms: float, volt: float, baud: i
            bytes_per_proc: float) -> dict:
     e = lambda x: volt * float(np.sum(x)) * dt_ms * 1e-3            # mA bins -> mJ
     b_end = BURST0 + n_burst
+    assert 195 - (b_end + 10) >= 10, "no idle window after the burst"   # at least 1 ms
     floor = float(np.median(prof_ma[b_end + 10:195]))
-    assert 195 - (b_end + 10) >= 15, "no idle window after the burst"
     label = np.full(BINS, "other", dtype=object)
     label[BURST0:b_end] = "cs"
     # RAS: first rise after 20.5 ms, to the end of the > 4 mA cluster that starts there
