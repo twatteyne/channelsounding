@@ -16,7 +16,8 @@ the reflector's consumption is not measured:
 - idle floor: median current between 1 ms after the CS burst and 19.5 ms (no radio, no console);
   e_idle = floor current over the whole period;
 - cs: CS burst (initiator side of the tone exchange with the reflector), current above the floor;
-- ras: from the connection event after the burst (~21.6 ms) to the end of the > 4 mA cluster
+- ras (with its start and end times after the CS burst start, i.e. when the initiator has the
+  reflector's data): from the connection event after the burst (~21.6 ms) to the end of the > 4 mA cluster
   that follows it: reception by the initiator of the reflector's step data (RAS), above the floor;
 - conn: the other 4 connection events of the period (every 20 ms, ~1.6/41.6/61.6/81.6 ms after
   alignment), window [-2.0, +0.7] ms around the peak (the CPU wake-up ~1.7 ms before is included),
@@ -158,7 +159,10 @@ def phases(prof_ma: np.ndarray, n_burst: int, dt_ms: float, volt: float, baud: i
         extra[host] += e(np.full(len(win), base - floor))
         label[win] = "conn"
     out = {
-        "floor_ma": floor, "console_backlog": int(floor > BACKLOG_FLOOR_MA), "t_ras_ms": (ras1 - ras0) * dt_ms, "t_console_visible_ms": t_con_visible,
+        "floor_ma": floor, "console_backlog": int(floor > BACKLOG_FLOOR_MA), "t_ras_ms": (ras1 - ras0) * dt_ms,
+        "t_ras_start_after_burst_ms": (ras0 - BURST0) * dt_ms,   # from CS burst start
+        "t_ras_end_after_burst_ms": (ras1 - BURST0) * dt_ms,     # reflector data received
+        "t_console_visible_ms": t_con_visible,
         "console_excess_ma": i_con, "console_reaches_burst": int(reaches_burst),
         "t_console_model_ms": bytes_per_proc * UART_BITS_PER_BYTE / baud * 1e3,
         "e_total": e(prof_ma), "e_idle": e(np.full(BINS, floor)), "e_conn": e_conn,
@@ -222,7 +226,8 @@ def main() -> None:
     ph = pd.DataFrame(phase_rows)
     ph.round(5).to_csv(RESULTS / "energy_phases.csv", index=False)
     cols = ["e_total", "e_idle", "e_cs", "e_ras", "e_conn", "e_console", "e_other", "e_exchange",
-            "e_cs_raw", "floor_ma", "t_ras_ms", "t_console_visible_ms", "t_console_model_ms",
+            "e_cs_raw", "floor_ma", "t_ras_ms", "t_ras_start_after_burst_ms",
+            "t_ras_end_after_burst_ms", "t_console_visible_ms", "t_console_model_ms",
             "console_overlap_ms", "console_excess_ma", "console_bytes_per_proc"]
     ok = ph[ph.console_backlog == 0]
     summ = ok.groupby("n_channels")[cols].median()
