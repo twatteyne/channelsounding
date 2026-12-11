@@ -60,9 +60,10 @@ def main() -> None:
     # 2. calibrated bias per distance
     b = sv("bias_cal1m_ifft").copy()
     b["d"] = b.condition.str.extract(r"d=([\d.]+)").astype(float)
+    b = b[b.d.isin(c72.index)]                      # distances both simulated and measured
     meas = c72.median_e_cal_1m.reindex(b.d.values).values
     diff = meas - b.value.values
-    add("bias after 1 m calibration, IFFT", "C72, the 12 simulated distances",
+    add("bias after 1 m calibration, IFFT", f"C72, the {len(b)} simulated and measured distances",
         f"{b.value.min():+.2f} to {b.value.max():+.2f} m",
         f"{np.nanmin(meas):+.2f} to {np.nanmax(meas):+.2f} m",
         f"measured - simulated: median {np.nanmedian(diff):+.2f} m; "
@@ -112,7 +113,7 @@ def main() -> None:
             f"measured - simulated {m - s:+.0f} dB")
     # 6. triplets (Delta of run medians, mean over configurations, firmware runs)
     allc = fw[fw.estimator == "ifft"].groupby("distance_m").median_e.mean()
-    for (a, b_, c), cond in [((19.8, 20.0, 20.2), "19.8/20.0/20.2 m"), ((4.8, 5.0, 5.2), "4.8/5.0/5.2 m"),
+    for (a, b_, c), cond in [((19.8, 20.0, 20.2), "19.8/20.0/20.2 m"),
                              ((0.8, 1.0, 1.2), "0.8/1.0/1.2 m")]:
         s = sv("triplet_delta", cond).iloc[0]
         d1 = 0.2 + allc[b_] - allc[a]

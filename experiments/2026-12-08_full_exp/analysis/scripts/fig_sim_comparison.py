@@ -9,7 +9,7 @@
     sigma (3 cm). A robust sigma of 0 is drawn at FLOOR.
 (d) Energy saving per procedure vs 72 channels: measured (initiator, console included, median of
     the runs) and simulated (reflector, Schex et al.).
-Simulation values: analysis/simulation_reference.csv. Open markers: repeats (2026-12-10 13:58-14:13; 5.2 m on 2026-12-11 17:53-17:56).
+Simulation values: analysis/simulation_reference.csv. Open markers: repeats (2026-12-10 13:58-14:13).
 Output: results/simulation/fig_sim_comparison.pdf/.png
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from figstyle import REF_COLOR, STYLE, save
 
 OUT = RESULTS / "simulation"
 FAR = [10.0, 15.0, 19.8, 20.0, 20.2]
-DIST = [d / 100 for d in DISTANCES_CM]       # 14 distances, 4.9-5.2 m from 2026-12-11
+DIST = [d / 100 for d in DISTANCES_CM]       # 10 distances, 5.0 m from 2026-12-11
 POS = {d: k for k, d in enumerate(DIST)}
 FLOOR = 0.022
 SIM_LABEL = "simulation"
@@ -33,6 +33,7 @@ SIM_LABEL = "simulation"
 def sim_by_distance(sim: pd.DataFrame, item: str) -> pd.Series:
     s = sim[sim.item == item].copy()
     s["d"] = s.condition.str.extract(r"d=([\d.]+)").astype(float)
+    s = s[s.d.isin(DIST)]                  # distances both simulated and measured
     return s.set_index("d").value.sort_index()
 
 
