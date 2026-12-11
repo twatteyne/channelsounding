@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Secondary figure 3: received level and within-run dispersion vs distance, with the simulation.
+"""Secondary figure 3: received level and within-run dispersion vs distance.
 
-(a) Initiator RSSI (median of each run, firmware runs, all configurations) and the level
-    simulated for cards on edge at 1.30 m (grey crosses).
-(b) Within-run dispersion of the cs_de IFFT (robust sigma of each run), with the simulated
-    procedure-to-procedure sigma (3 cm, grey dashed); dotted: half of an IFFT bin (0.146 m).
+(a) Initiator RSSI (median of each run, firmware runs, all configurations).
+(b) Within-run dispersion of the cs_de IFFT (robust sigma of each run); dotted: half of an IFFT
+    bin (0.146 m). Measurements only (the simulation is compared in fig_sim_comparison.py).
 Open markers: repeats of 13:58-14:13. A robust sigma of 0 (the IFFT stays on one bin for more
 than half of the procedures) is drawn at the bottom of the axis (FLOOR). Output: results/figures/fig_s3_rssi_dispersion.pdf/.png
 """
@@ -14,8 +13,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from common import EXP, RESULTS
-from figstyle import COLUMN_IN, SIM_COLOR, STYLE, save
+from common import RESULTS
+from figstyle import COLUMN_IN, REF_COLOR, STYLE, save
 
 DIST = [0.8, 1.0, 1.2, 2.0, 4.8, 5.0, 5.2, 10.0, 15.0, 19.8, 20.0, 20.2]
 POS = {d: k for k, d in enumerate(DIST)}
@@ -27,9 +26,6 @@ FLOOR = 0.022          # robust sigma 0 (IFFT on one bin for most procedures) dr
 def main() -> None:
     runs = pd.read_csv(RESULTS / "run_metrics.csv")
     runs = runs[(runs.emulated == 0) & (runs.estimator == "ifft")]
-    sim = pd.read_csv(EXP / "analysis" / "simulation_reference.csv")
-    rs = sim[sim.item == "rssi"].copy()
-    rs["d"] = rs.condition.str.extract(r"d=([\d.]+)").astype(float)
 
     fig, (a, b) = plt.subplots(2, 1, figsize=(COLUMN_IN, 3.9), sharex=True,
                                gridspec_kw={"hspace": 0.3})
@@ -46,15 +42,12 @@ def main() -> None:
                        linewidths=0, label=label if ax is a else None, zorder=3)
             ax.scatter(x[~am], r[col][~am], s=12, marker=marker, facecolors="none",
                        edgecolors=color, linewidths=0.8, zorder=3)
-    a.scatter(rs.d.map(POS), rs.value, marker="x", s=22, color=SIM_COLOR, lw=1.2,
-              label="simulation", zorder=2)
     a.set_ylabel("Initiator RSSI (dBm)")
-    a.set_ylim(-80, -20)
+    a.set_ylim(-75, -38)
     a.set_title("(a) received level", loc="left")
-    a.legend(loc="upper right", ncol=2, handletextpad=0.2, columnspacing=0.8)
+    a.legend(loc="upper right", ncol=3, handletextpad=0.2, columnspacing=0.8)
 
-    b.axhline(0.03, color=SIM_COLOR, ls="--", lw=1, label="simulation (3 cm)")
-    b.axhline(BIN_M / 2, color=SIM_COLOR, ls=":", lw=1, label="half IFFT bin")
+    b.axhline(BIN_M / 2, color=REF_COLOR, ls=":", lw=1, label="half IFFT bin")
     b.set_yscale("log")
     b.set_yticks([0.03, 0.1, 0.3, 1])
     b.set_yticklabels(["0.03", "0.1", "0.3", "1"])
