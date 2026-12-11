@@ -93,32 +93,33 @@ procédures valides consécutives tombait à 19 dans un run qui en a 300 (run `1
 invalides : 48 sont la première procédure du run ou la première après `MODE` (partielles), et 20
 sont réellement incomplètes (il manque un ton, sans ligne récupérable).
 
-**N = 5 · ⌊min / 5⌋ = 170**, avec min = 171, plus long bloc consécutif du run
-`130631_d2000cm_c72`. La contrainte N ≥ 100 est respectée, et les 112 runs sont gardés.
+Le plus long bloc consécutif le plus court est celui du run `130631_d2000cm_c72` (171 procédures),
+ce qui donne la borne 5 · ⌊171 / 5⌋ = 170. **L'équipe a fixé N = 150** (décision du 11/12/2026,
+`N_TARGET` dans `05_count_valid.py`) : multiple de 5, compris entre 100 et 170. Les 112 runs sont gardés.
 
 ### Découpe (4c–4e)
 
-- **Procédures gardées** : le premier bloc de 170 procédures valides consécutives dont la procédure
+- **Procédures gardées** : le premier bloc de 150 procédures valides consécutives dont la procédure
   précédente est postérieure à la dernière ligne `MODE`. Ce choix permet de toujours définir `t0`
   par une ligne `PWR` (112 runs sur 112 ; la règle de secours « 1ʳᵉ I/Q − 50 ms » n'est pas utilisée).
 - **`trimmed/<stem>_init.txt`** : les lignes d'origine, copiées octet pour octet, de la 1ʳᵉ ligne
   I/Q de la 1ʳᵉ procédure gardée jusqu'à la dernière ligne avant la procédure suivante (`Latest`
   et `Nb steps` compris). Les lignes récupérées y restent telles quelles : il faut les relire avec
-  `common.read_log`. Après découpe, chaque fichier est relu : il contient 170 procédures, toutes
+  `common.read_log`. Après découpe, chaque fichier est relu : il contient 150 procédures, toutes
   valides, avec les mêmes compteurs.
 - **Fenêtre d'énergie** : `t0` est l'heure de la ligne `PWR` de la procédure qui précède la
   première gardée, `t1` celle de la ligne `PWR` de la dernière gardée, et `t_s = heure − start_wall`.
   On a `E = V · Σ I · Δt` (1,8 V, 10 kHz).
 - **Énergie par procédure** : E divisé par le nombre de procédures **émises** dans la fenêtre
-  (écart des compteurs). Dans 6 runs, l'hôte a perdu 1 à 7 procédures (trous de compteur) que la
-  radio a quand même faites. `energy_per_kept_procedure_mj` (E / 170) est aussi donné.
+  (écart des compteurs). Dans 4 runs, l'hôte a perdu 1 à 7 procédures (trous de compteur) que la
+  radio a quand même faites. `energy_per_kept_procedure_mj` (E / 150) est aussi donné.
 
 Vérifications (`06_trim.py`) :
 
 | Contrôle | Résultat |
 |---|---|
-| procédures par run | 170, toutes valides à la relecture, 112 runs |
-| durée de la fenêtre / (procédures émises × 100 ms) | 0,997 à 1,003 (aucun run hors ±5 %) |
+| procédures par run | 150, toutes valides à la relecture, 112 runs |
+| durée de la fenêtre / (procédures émises × 100 ms) | 0,997 à 1,004 (aucun run hors ±5 % ; fenêtres de 14,95 à 15,69 s) |
 | fichiers de `raw/` | sha256 identiques au manifeste (468 fichiers) |
 | idempotence | deux passages donnent le même `trimmed/manifest.csv` |
 
@@ -128,14 +129,14 @@ Vérifications (`06_trim.py`) :
 |---|---|---|---|---|
 | 36 | 36 | 0,377 mJ | 0,008 mJ | 2,09 mA |
 | 54 | 36 | 0,524 mJ | 0,011 mJ | 2,91 mA |
-| 72 | 40 | 0,623 mJ | 0,015 mJ | 3,47 mA |
+| 72 | 40 | 0,623 mJ | 0,015 mJ | 3,46 mA |
 
 Ces valeurs sont cohérentes avec l'analyse du 10/12 (0,38 ; 0,53 ; 0,63 mJ).
 
 ### Limites
 
 - **Heure des lignes** : c'est l'heure d'arrivée au PC (latence UART + USB). Ce décalage est presque
-  constant, donc la **durée** de la fenêtre est juste (rapport à 0,3 % près), mais son **début** n'est
+  constant, donc la **durée** de la fenêtre est juste (rapport à 0,4 % près), mais son **début** n'est
   connu qu'à quelques ms ou dizaines de ms près. La fenêtre n'est pas alignée procédure par procédure.
 - **Console comprise** : l'énergie mesurée inclut la sortie console à 250 000 bauds, dont le volume
   est proportionnel au nombre de canaux. Ce n'est pas l'énergie du Channel Sounding seul.
