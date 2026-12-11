@@ -21,7 +21,7 @@ STYLE = {  # subset -> colour, marker, label
     "C36": ("#00b894", "^", "36 ch"),
     "C36sb": ("#6a4ce2", "D", "36 ch, sub-band"),
 }
-SIM_COLOR = "#666666"
+REF_COLOR = "#666666"
 TEXT = "#191919"
 GRID = "#e5e5e5"
 

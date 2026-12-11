@@ -15,7 +15,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 from common import RESULTS
-from figstyle import COLUMN_IN, SIM_COLOR, STYLE, save
+from figstyle import COLUMN_IN, REF_COLOR, STYLE, save
 
 SUBS = ["C54", "C36", "C36sb"]
 N = {"C54": 54, "C36": 36, "C36sb": 36}
@@ -54,7 +54,7 @@ def main() -> None:
         b.scatter(x0 + rng.uniform(-0.18, 0.18, len(r)), r, s=7, marker=marker, color=color,
                   alpha=0.6, linewidths=0)
         b.plot([x0 - 0.3, x0 + 0.3], [r.median()] * 2, color="#191919", lw=1.2)
-        b.plot([x0 - 0.3, x0 + 0.3], [np.sqrt(72 / N[sub])] * 2, color=SIM_COLOR, lw=1, ls=":")
+        b.plot([x0 - 0.3, x0 + 0.3], [np.sqrt(72 / N[sub])] * 2, color=REF_COLOR, lw=1, ls=":")
     b.axhline(1, color="#999999", lw=0.6)
     b.set_yticks([0, 1, 1.41, 2, 3, 4])
     b.set_yticklabels(["0", "1", "1.41", "2", "3", "4"])
