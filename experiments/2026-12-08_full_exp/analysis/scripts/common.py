@@ -78,6 +78,7 @@ class Procedure:
     after_last_mode: bool
     pwr: tuple = ()
     valid: bool = False
+    iq: list = field(default_factory=list)   # qi_init, qi_refl, channel, antenna, I/Q init, I/Q refl
 
 
 @dataclass
@@ -143,7 +144,7 @@ def read_log(path: Path, day: datetime) -> Log:
             log.mode_lines.append((i, int(mm[3])))
     last_mode = log.mode_lines[-1][0] if log.mode_lines else -1
 
-    block: list[tuple[int, int]] = []           # (line no, channel)
+    block: list[tuple[int, tuple]] = []         # (line no, 8 I/Q fields as int)
     for i, b in enumerate(bodies):
         if not b:
             log.n_unparsed += 1
@@ -153,7 +154,7 @@ def read_log(path: Path, day: datetime) -> Log:
             m = recover_glued_iq(b)
             log.n_recovered_iq += m is not None
         if m:
-            block.append((i, int(m[3])))
+            block.append((i, tuple(int(x) for x in m.groups())))
             continue
         m = PWR_RE.match(b)
         if m:
@@ -161,7 +162,8 @@ def read_log(path: Path, day: datetime) -> Log:
             log.procedures.append(Procedure(
                 index=len(log.procedures), counter=int(m[1]), pwr_line=i, first_line=first,
                 pwr_time=times[i], first_time=times[first],
-                channels=[c for _, c in block], after_last_mode=first > last_mode,
+                channels=[f[2] for _, f in block], iq=[f for _, f in block],
+                after_last_mode=first > last_mode,
                 pwr=m.groups()))
             block = []
             continue
