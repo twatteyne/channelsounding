@@ -201,7 +201,8 @@ Le réflecteur n'est pas mesuré. Code : `scripts/09_energy_profile.py`, fonctio
   repos deux fois.
 - Le pic d'un événement de connexion est mesuré au-dessus du courant juste avant et juste après. Si
   l'événement tombe pendant la console, le plateau sous le pic reste compté dans la console.
-- Contrôle : la somme des phases redonne l'énergie totale du run (écart < 0,02 µJ).
+- Contrôle : la somme des phases redonne l'énergie totale du run (écart ≤ 0,02 µJ, dû à l'arrondi
+  du CSV).
 
 **4. Deux cas particuliers.**
 
