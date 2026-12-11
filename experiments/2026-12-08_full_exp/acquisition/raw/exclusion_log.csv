@@ -1,4 +1,13 @@
 run,distance_m,n_channels,reason,sha256_init
+20261210-105256_d0480cm_c72_tx0_s1,4.8,72,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",7ff3aaf9f57f3952719eebdf1ba229b2a264342e794365d1c5413a2f15bf37ce
+20261210-105351_d0480cm_c72_tx0_s1,4.8,72,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",f73babdfee02ceac3a48679a666b862b1c2545306f8c57eb4f434e185f8f3220
+20261210-105447_d0480cm_c72_tx0_s1,4.8,72,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",3b1e8dc24d876ff90150cf3f9aa7cfefda401354e2af474ec1d391680a147674
+20261210-105626_d0480cm_c54_tx0_s1,4.8,54,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",eb9315098f0cf32f36f5c05db026819582a9d62457fbccd0ff6db90b0b2b2f54
+20261210-105720_d0480cm_c54_tx0_s1,4.8,54,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",09706af4829f598355102d1433e908e4bd58367a01910b1517972ea0a4004bb6
+20261210-105905_d0480cm_c54_tx0_s1,4.8,54,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",f09db282a0774659edb59d235ab0ad60076f0bc5536cd20ba503dfeb9913c745
+20261210-110013_d0480cm_c36_tx0_s1,4.8,36,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",ae00d7a3ac83c8f7973d3801d8a321c91ae5dcb4d33d1b28798d2485a6f2b66b
+20261210-110108_d0480cm_c36_tx0_s1,4.8,36,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",013b1bebd58ca6490bb093561303493582caa7040595a93c69c6ec7667d06cf6
+20261210-110204_d0480cm_c36_tx0_s1,4.8,36,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",a64618596a4b74dbb6f591253499ed89dd37f915f9b0f2cbbb3c2c3ae65fc3ce
 20261210-110440_d0500cm_c72_tx0_s1,5.0,72,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",17ca91b2bca4c4ce79232718b92ae8a483325025f2845bed2f1f06dad1715a8f
 20261210-110550_d0500cm_c72_tx0_s1,5.0,72,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",3e1a491e3da7ae675ae4c85fb24e47b5a8b679f9543db56acbfe7ca718e8cc64
 20261210-111201_d0500cm_c72_tx0_s1,5.0,72,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",fb0c84206ca0cdbbf065c8055bfa4ff8c4ce4c12928e9a8c369212bb9714750f
@@ -21,6 +30,34 @@ run,distance_m,n_channels,reason,sha256_init
 20261210-140919_d0500cm_c54_tx0_s1,5.0,54,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",4630ffc7186b315ba2222f6e0780e1e97b4fa556431b882ab3570e2ac71985b3
 20261210-141104_d0520cm_c36_tx0_s1,5.2,36,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",31d7a7416aaec794fb6d1b0a590c486a51ef71b167d9ca46a79baf96374eeb92
 20261211-163923_d2000cm_c72_tx0_s1,20.0,72,"test run of 4.6 s (44 procedures < 150 kept per run); estimates ~6 m, not 20 m",0d6c2d3f4d8fd1a3081039cce04110f8d131ccc842924e06b377c501a769fc9e
+20261211-164004_d0490cm_c72_tx0_s1,4.9,72,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",3fd77326f2d4f6a238964664423c1b8b51472ad5faa2bb3ee53c47c510731f18
+20261211-164307_d0490cm_c72_tx0_s1,4.9,72,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",c791f8a49862327e3a3a984fde2a54afc161771b6bb37b2bae5368c02722be5f
+20261211-164411_d0490cm_c72_tx0_s1,4.9,72,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",b65de92ae3ac07970fe0afdf2a5a043a3da52f9ce5b3eb1baa67f6f5cec3e4ec
+20261211-164611_d0490cm_c54_tx0_s1,4.9,54,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",c89bc8ec4f0159b967cd10ecd6f1536be1eef51d633939dad129bc121d3adf74
+20261211-164738_d0490cm_c54_tx0_s1,4.9,54,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",6f67b38fdfd9a54228e8e59badac7595d1efa666dad9c991ca5df674b9032107
+20261211-164935_d0490cm_c54_tx0_s1,4.9,54,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",74d32d366e98d0d0bec71742587d00ace6c690bed2b99f6e61ed9122298ccd85
+20261211-165122_d0490cm_c36_tx0_s1,4.9,36,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",50fe3f0e25347ae562a6b82a7a72aa158439ae699cddae0bf655e869a51edf45
+20261211-165246_d0490cm_c36_tx0_s1,4.9,36,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",0603d8390aab80b9291ebf62ef86ae0cff755abfce7e69cbe15ec8bdc5c93f25
+20261211-165402_d0490cm_c36_tx0_s1,4.9,36,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",e09793295005616b00f608bb0cb61c539fe09733469d59261eafd376953e42cc
+20261211-172645_d0510cm_c72_tx0_s1,5.1,72,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",46144af4f818684c359a18b37b2a0916531f8c64068258603bfe6af975006096
+20261211-172732_d0510cm_c72_tx0_s1,5.1,72,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",d5d830103c4b42f3d6608d1e5cf7922d4dfaeadfd343160ef5240be2b7dde1bd
+20261211-172833_d0510cm_c72_tx0_s1,5.1,72,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",82db506a99ccc4123cd9c9bad4298855a9a2b3cde3a15f8708ba7d318f3a9e48
+20261211-172945_d0510cm_c54_tx0_s1,5.1,54,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",103ff802917c838501bd9f65aea0cfc7a59a816150af3ecb08aaa64f89b4a8c2
+20261211-173106_d0510cm_c54_tx0_s1,5.1,54,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",44c11fd25084d8503785cedcc10bbba05628a53c27a9c776ac019a71b4ac48e2
+20261211-173215_d0510cm_c72_tx0_s1,5.1,72,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",a92566a29d71df06ebb5a4a301cd975ec97cec6ac123b8004f08ee4d3bdf2a41
+20261211-173318_d0510cm_c36_tx0_s1,5.1,36,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",fb549cf230394723dafc1fb68f976f446633c66d13fdb3705860323989e78704
+20261211-173416_d0510cm_c36_tx0_s1,5.1,36,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",7d5bc0d977bf2b739fb485af5da5c0420e6e9478577b9db583ba5d6f5a0b35ef
+20261211-173521_d0510cm_c36_tx0_s1,5.1,36,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",9c11e7133620e62ff3c0b165b64bb6f971d4e46646dd1c0ad133a4c3446b6594
+20261211-173751_d0520cm_c72_tx0_s1,5.2,72,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",09191b6af22e24132d58d0dc19ba26ac5ade4ba0b27ff4969cc71ba2d232b75a
+20261211-173849_d0520cm_c72_tx0_s1,5.2,72,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",848cc2ae488f27e70eed287d12a8ef0a2f0d49d5a95f52ff0aa6487ef501eec3
+20261211-174007_d0520cm_c72_tx0_s1,5.2,72,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",57c14a4eabd36caf64eb039be5501f4e32395e149bfae7bd963f5b0beda1e86b
+20261211-174116_d0520cm_c54_tx0_s1,5.2,54,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",7921fc9024725818581a6b558be6a671fa39cf46bcff71ba6ec0759743553075
+20261211-174232_d0520cm_c54_tx0_s1,5.2,54,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",f7ef3a1b95994ad573f0be791d64efade14bfbf570fad2bf6bed3ac6a10b4598
+20261211-174346_d0520cm_c54_tx0_s1,5.2,54,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",07e0e659156a5c598439b00a58aa0ea31195f4710b6a400eeb8f69e87f708d78
 20261211-174541_d0520cm_c36_tx0_s1,5.2,36,"incident during the recording, run set aside by the team (2026-12-11); details to document",84a53e0b3615b4c379a0ca8637a3c7682379914bbe74c386d1e5b13381cb5e12
 20261211-174656_d0520cm_c36_tx0_s1,5.2,36,"incident during the recording, run set aside by the team (2026-12-11); details to document",9bf4e352046f4b607bd63342507fd3ed5683015ed4760b8d1a2584773a602e07
 20261211-174756_d0520cm_c36_tx0_s1,5.2,36,"incident during the recording, run set aside by the team (2026-12-11); details to document",9f4988382bb1685fc8d0e579651b9b1eaed55adcb20df2aca345c740e1f48a98
+20261211-175305_d0520cm_c72_tx0_s1,5.2,72,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",4b306711813b11aa4b1bb14c57f53fe97fbe8d11f9933af621063667ce006ca1
+20261211-175429_d0520cm_c36_tx0_s1,5.2,36,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",cca422807933701b21f202c03c32343281b23c8ec7ca4d6064fb83af989d8ab1
+20261211-175530_d0520cm_c36_tx0_s1,5.2,36,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",32455dc270a057523f33f36fe31d526393ada7f95e2cce9f7732afde35f945a5
+20261211-175628_d0520cm_c36_tx0_s1,5.2,36,"distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)",295d9761bdef8b5daa1e1c95a8ba1d790d0416c91285899d40c3b04ce60754a7

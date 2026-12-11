@@ -10,7 +10,9 @@ Rules (decisions of the team, 2026-12-11, unless stated otherwise):
 - runs of 2026-12-11 at 5.2 m with 36 channels, 17:45-17:48: moved to autres/ by the team after an
   incident during the recording (details to document in the session form);
 - 20261211-163923: test run of 4.6 s (44 procedures, fewer than the 150 kept per run), file name
-  says 20 m but cs_de estimates about 6 m (analysis rule: a run must hold N procedures).
+  says 20 m but cs_de estimates about 6 m (analysis rule: a run must hold N procedures);
+- every other run at 4.8, 4.9, 5.1 and 5.2 m: distances removed from the analysis (team decision,
+  2026-12-12); 5.0 m (session of 2026-12-11) is the only distance kept around 5 m.
 Idempotent: a second pass moves nothing and rewrites the same log. `--check` only reports.
 """
 from __future__ import annotations
@@ -26,6 +28,7 @@ FIELDS = ["run", "distance_m", "n_channels", "reason", "sha256_init"]
 
 REPLACED = "replaced by the session of 2026-12-11 (team decision, 2026-12-11)"
 INCIDENT = "incident during the recording, run set aside by the team (2026-12-11); details to document"
+SCOPE = "distance removed from the analysis, only 5.0 m kept around 5 m (team decision, 2026-12-12)"
 TEST = "test run of 4.6 s (44 procedures < 150 kept per run); estimates ~6 m, not 20 m"
 
 
@@ -39,6 +42,8 @@ def reason_for(stem: str) -> str | None:
         return INCIDENT
     if stem[:15] == "20261211-163923":
         return TEST
+    if info["distance_cm"] in (480, 490, 510, 520):
+        return SCOPE
     return None
 
 

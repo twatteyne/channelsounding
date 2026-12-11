@@ -21,6 +21,9 @@ Les chiffres viennent des fichiers eux-mêmes (`*_meta.json`, `manifest.csv`, li
 > 5,2 m mais nommés 5,1 m ont été renommés (déclaration de l'équipe, `relabel_log.csv`). Les runs du
 > 10/12 à 5,0 et 5,2 m, remplacés par cette session, et les runs écartés sont rangés dans `autres/`
 > avec leur raison (`exclusion_log.csv`, [`01b_exclude.py`](../../analysis/scripts/01b_exclude.py)).
+> **Décision du 12/12/2026 (équipe)** : 4,8, 4,9, 5,1 et 5,2 m sont retirés de l'analyse ; seuls
+> les runs de 5,0 m du 11/12 restent autour de 5 m. Les 37 runs de ces distances sont dans `autres/`
+> (même mécanisme, rien n'est supprimé).
 > L'inventaire ci-dessous ne décrit que le 10/12 ; l'état à jour est dans `manifest.csv` et dans
 > [`analysis/README.md`](../../analysis/README.md).
 >
