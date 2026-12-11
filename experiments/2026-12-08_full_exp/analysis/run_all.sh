@@ -17,3 +17,4 @@ PY="${PY:-$HOME/.pyenv/versions/3.13.9/bin/python}"
 "$PY" 09_energy_profile.py       # step 5c: folded current profile, burst duration, energy fits
 "$PY" 10_sim_comparison.py       # step 5d: measurement vs simulation
 "$PY" fig_main_error_distance.py  # main figure
+"$PY" fig_s1_channel_reduction.py # secondary figure 1
