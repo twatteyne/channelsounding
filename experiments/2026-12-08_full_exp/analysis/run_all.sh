@@ -17,6 +17,7 @@ PY="${PY:-$HOME/.pyenv/versions/3.13.9/bin/python}"
 "$PY" 08_run_metrics.py          # step 5b: run/cell metrics, calibration, paired emulation
 "$PY" 09_energy_profile.py       # step 5c: folded current profile, burst duration, energy fits
 "$PY" 11_robustness.py          # step 5e: calibration and 5.0 m robustness, T(N) model
+"$PY" 12_superres.py            # step 5f: estimators of Wieme et al. (FFT, MUSIC, MVDR), robustness only
 "$PY" fig_main_error_distance.py  # main figure
 "$PY" fig_s1_channel_reduction.py # secondary figure 1
 "$PY" fig_s2_energy_time.py       # secondary figure 2

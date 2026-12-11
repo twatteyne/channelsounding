@@ -11,3 +11,4 @@ acquisition/trimmed/*
 !acquisition/trimmed/manifest.csv
 __pycache__/
 analysis/results/procedures.csv
+analysis/results/superres_procedures.csv
