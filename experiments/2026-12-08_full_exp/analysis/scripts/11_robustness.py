@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Step 5e: robustness of the accuracy numbers to the calibration and to the 5.0-5.2 m runs.
+"""Step 5e: robustness of the accuracy numbers to the calibration and to the 4.9-5.2 m runs.
 
 Answers the review of the paper draft (2026-12-11):
 - accuracy with and without calibration, and with an offset estimated out of sample;
-- accuracy over the 12 distances (5.0-5.2 m included) and without 5.0-5.2 m, plus 5.0-5.2 m alone
-  (morning runs vs afternoon repeats);
+- accuracy over the 14 distances and without 4.9-5.2 m (session of 2026-12-11), plus that session
+  alone, and the 5.2 m runs before (17:37-17:44) and after (17:53-17:56) the incident of 17:45;
 - duration model T(N) = T0 + N * T_channel and the fitted vs measured energy values.
 
 Firmware runs only (no emulated subset). Error of a procedure: e = estimate - declared distance -
@@ -27,7 +27,7 @@ import pandas as pd
 from common import RESULTS
 
 FAR = (10.0, 15.0, 19.8, 20.0, 20.2)
-ANOMALY = (5.0, 5.2)
+ZONE = (4.9, 5.0, 5.1, 5.2)      # session of 2026-12-11
 ESTIMATORS = {"ifft": "cs_de IFFT", "slope": "LS slope"}
 CALS = ("raw", "far_in", "far_lodo", "one_m_loro")
 
@@ -62,10 +62,10 @@ def main() -> None:
     p = pd.read_csv(RESULTS / "procedures.csv")
     p = p[p.emulated == 0]
     p["start"] = p.run.str[9:15]
-    p["afternoon"] = (p.start >= "135800").astype(int)
+    p["late"] = ((p.run.str[:8] == "20261211") & (p.start >= "175000")).astype(int)
     long = []
     for est in ESTIMATORS:
-        x = p[["run", "afternoon", "distance_m", "subset", "counter"]].copy()
+        x = p[["run", "late", "distance_m", "subset", "counter"]].copy()
         x["estimator"] = est
         x["e_raw"] = p[f"{est}_m"] - p.distance_m
         long.append(x)
@@ -80,7 +80,7 @@ def main() -> None:
     for cal in CALS:
         e = d.e_raw - d[cal]
         g = d.assign(e=e, ae=e.abs()).groupby(
-            ["run", "afternoon", "estimator", "subset", "distance_m"])
+            ["run", "late", "estimator", "subset", "distance_m"])
         r = g.agg(mae=("ae", "mean"), p90=("ae", lambda s: s.quantile(0.9)),
                   bias=("e", "median")).reset_index()
         r["calibration"] = cal
@@ -88,10 +88,11 @@ def main() -> None:
     runs = pd.concat(runs, ignore_index=True)
 
     sets = {
-        "12 distances": lambda r: r,
-        "without 5.0-5.2 m": lambda r: r[~r.distance_m.isin(ANOMALY)],
-        "5.0-5.2 m, morning": lambda r: r[r.distance_m.isin(ANOMALY) & (r.afternoon == 0)],
-        "5.0-5.2 m, afternoon": lambda r: r[r.distance_m.isin(ANOMALY) & (r.afternoon == 1)],
+        "14 distances": lambda r: r,
+        "without 4.9-5.2 m": lambda r: r[~r.distance_m.isin(ZONE)],
+        "4.9-5.2 m (2026-12-11)": lambda r: r[r.distance_m.isin(ZONE)],
+        "5.2 m, 17:37-17:44": lambda r: r[(r.distance_m == 5.2) & (r.late == 0)],
+        "5.2 m, 17:53-17:56": lambda r: r[(r.distance_m == 5.2) & (r.late == 1)],
         "10-20.2 m only": lambda r: r[r.distance_m.isin(FAR)],
     }
     rows = []
