@@ -12,3 +12,4 @@ PY="${PY:-$HOME/.pyenv/versions/3.13.9/bin/python}"
 "$PY" 04_list_premode.py         # step 4a
 "$PY" 05_count_valid.py          # step 4b: N
 "$PY" 06_trim.py                # steps 4c-4e: acquisition/trimmed/
+"$PY" 07_procedures.py           # step 5a: estimates per procedure (results/procedures.csv)
