@@ -15,8 +15,10 @@ PY="${PY:-$HOME/.pyenv/versions/3.13.9/bin/python}"
 "$PY" 07_procedures.py           # step 5a: estimates per procedure (results/procedures.csv)
 "$PY" 08_run_metrics.py          # step 5b: run/cell metrics, calibration, paired emulation
 "$PY" 09_energy_profile.py       # step 5c: folded current profile, burst duration, energy fits
-"$PY" 10_sim_comparison.py       # step 5d: measurement vs simulation
 "$PY" fig_main_error_distance.py  # main figure
 "$PY" fig_s1_channel_reduction.py # secondary figure 1
 "$PY" fig_s2_energy_time.py       # secondary figure 2
 "$PY" fig_s3_rssi_dispersion.py   # secondary figure 3
+
+# Separate analysis, not in the paper: measurement vs simulation of protocol v2
+"$PY" 10_sim_comparison.py       # results/simulation/sim_comparison.csv, .md

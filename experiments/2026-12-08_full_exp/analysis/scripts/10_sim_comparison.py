@@ -9,7 +9,8 @@ For triplet_delta, value / value_max are the two steps of the triplet (+0.20 m e
 Measured counterparts are computed from results/*.csv (steps 5a-5c). Differences of setup that
 weigh on the comparison: orientation and ground-truth reference points of 2026-12-10 are not
 documented; the 3 runs of a cell are consecutive (no re-installation), unlike the simulated
-placements. Writes results/sim_comparison.csv and results/sim_comparison.md.
+placements. Separate analysis, not used in the paper.
+Writes results/simulation/sim_comparison.csv and results/simulation/sim_comparison.md.
 """
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ import pandas as pd
 from common import EXP, RAW, RESULTS
 
 SIM = EXP / "analysis" / "simulation_reference.csv"
+OUT = RESULTS / "simulation"
 
 
 def rng(s: pd.Series, fmt: str = "{:.2f}") -> str:
@@ -138,10 +140,11 @@ def main() -> None:
         f"{m.n_pwr_lines.sum() / span * 100:.1f} % of emitted", "")
 
     res = pd.DataFrame(out)
-    res.to_csv(RESULTS / "sim_comparison.csv", index=False)
+    OUT.mkdir(parents=True, exist_ok=True)
+    res.to_csv(OUT / "sim_comparison.csv", index=False)
     md = ["| Item | Condition | Simulation | Measurement (10/12) | Note |", "|---|---|---|---|---|"]
     md += [f"| {r.item} | {r.condition} | {r.simulation} | {r.measurement} | {r.note} |" for r in res.itertuples()]
-    (RESULTS / "sim_comparison.md").write_text("\n".join(md) + "\n")
+    (OUT / "sim_comparison.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
 
 
