@@ -32,10 +32,14 @@ def robust_sd(x: pd.Series) -> float:
 def load() -> pd.DataFrame:
     d = pd.read_csv(RESULTS / "procedures.csv")
     d["start"] = d["run"].str[9:15]
-    d["repeat_pm"] = (d["start"] >= "135800").astype(int)    # runs added 13:58-14:13
+    d["session"] = d["run"].str[:8]                           # 20261210 or 20261211
+    # repeats recorded later in the same session: 2026-12-10 13:58-14:13, and the 5.2 m runs of
+    # 2026-12-11 17:53-17:56 (after the incident of 17:45-17:48)
+    d["repeat_pm"] = (((d["session"] == "20261210") & (d["start"] >= "135800"))
+                      | ((d["session"] == "20261211") & (d["start"] >= "175000"))).astype(int)
     long = []
     for est in ESTIMATORS:
-        x = d[["run", "start", "repeat_pm", "distance_m", "n_channels_fw", "subset", "emulated",
+        x = d[["run", "session", "start", "repeat_pm", "distance_m", "n_channels_fw", "subset", "emulated",
                "counter", "rssi_init_dbm", "q_not_high"]].copy()
         x["estimator"] = est
         x["estimate_m"] = d[f"{est}_m"]
@@ -61,7 +65,7 @@ def calibration(runs: pd.DataFrame) -> pd.DataFrame:
 
 def main() -> None:
     d = load()
-    keys = ["run", "start", "repeat_pm", "distance_m", "n_channels_fw", "subset", "emulated",
+    keys = ["run", "session", "start", "repeat_pm", "distance_m", "n_channels_fw", "subset", "emulated",
             "estimator"]
     runs = d.groupby(keys).agg(
         n=("e", "size"), n_estimates=("e", "count"), median_e=("e", "median"), mean_e=("e", "mean"),
