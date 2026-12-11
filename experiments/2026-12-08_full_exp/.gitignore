@@ -8,3 +8,4 @@ acquisition/raw/*
 acquisition/trimmed/*
 !acquisition/trimmed/manifest.csv
 __pycache__/
+analysis/results/procedures.csv
