@@ -262,7 +262,7 @@ Tableau complet : [`results/sim_comparison.md`](results/sim_comparison.md) (30 �
 | phase slope nulle à 36 canaux (100 % contre 100 %) | décalage brut 0,72 m (1 m) et 0,56 m (20 m), contre 0,93 et 0,86 m |
 | décalage C36-sb de l'IFFT : −1,37 m (−1,3 à −1,6 m) | anomalie à 5,0–5,2 m (le matin) que la simulation n'a pas |
 | économie d'énergie : 39 % à 36 canaux (42 %) | durée radio 11,3 ms contre 13,1 ms (C72) ; 139 µs/canal contre 170 µs/step |
-| triplet de 20 m : pas de 0,20 m retrouvé une fois sur deux (0,32 et 0,20 m) | phase slope de C54 1,6 fois plus bruitée (4 à 5 fois prévu) |
+| triplet de 20 m : pas estimés 0,32 et 0,20 m (0,20 et 0,20 prévus) ; triplet de 5 m faussé par l’nomalie | phase slope de C54 1,6 fois plus bruitée (4 à 5 fois prévu) |
 | | procédures reçues 99,9 % (93 % imposé dans la simulation) |
 
 ### Interprétation (à confirmer)
