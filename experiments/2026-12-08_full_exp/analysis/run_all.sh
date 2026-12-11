@@ -22,3 +22,4 @@ PY="${PY:-$HOME/.pyenv/versions/3.13.9/bin/python}"
 
 # Separate analysis, not in the paper: measurement vs simulation of protocol v2
 "$PY" 10_sim_comparison.py       # results/simulation/sim_comparison.csv, .md
+"$PY" fig_sim_comparison.py      # results/simulation/fig_sim_comparison.pdf, .png

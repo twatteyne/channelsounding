@@ -35,9 +35,9 @@ plt.rcParams.update({
 })
 
 
-def save(fig, name: str) -> None:
-    FIGURES.mkdir(parents=True, exist_ok=True)
-    fig.savefig(FIGURES / f"{name}.pdf", metadata={"CreationDate": None})   # reproducible bytes
-    fig.savefig(FIGURES / f"{name}.png")
+def save(fig, name: str, folder=FIGURES) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    fig.savefig(folder / f"{name}.pdf", metadata={"CreationDate": None})   # reproducible bytes
+    fig.savefig(folder / f"{name}.png")
     plt.close(fig)
-    print(f"figure: {FIGURES / name}.pdf/.png")
+    print(f"figure: {folder / name}.pdf/.png")
