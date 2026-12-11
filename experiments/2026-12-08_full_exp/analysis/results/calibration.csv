@@ -1,0 +1,4 @@
+estimator,offset_far_m,offset_1m_m,n_runs_far,n_runs_1m
+ifft,0.5326,0.7236,16,3
+phase_slope,3.3366,0.7998,16,3
+slope,0.5371,0.7189,16,3
