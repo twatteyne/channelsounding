@@ -340,6 +340,64 @@ données (le réflecteur émet aussi ses tons et envoie ses résultats, son prof
   demi-case IFFT (0,146 m). Un σ robuste nul signifie que l'IFFT
   reste sur la même case pour plus de la moitié des procédures.
 
+### Robustesse : étalonnage, runs de 5,0–5,2 m, durée (`11_robustness.py`)
+
+Ces contrôles répondent à la relecture du brouillon du papier (11/12). Sorties :
+`results/robustness.md`, `robustness_accuracy.csv`, `robustness_offsets.csv`,
+`robustness_duration.csv`.
+
+**Étalonnage hors échantillon.** On compare quatre façons de retirer le décalage constant :
+
+- `raw` : sans étalonnage ;
+- `far_in` : runs C72 à 10–20,2 m, tous inclus (choix actuel, optimiste à ces distances) ;
+- `far_lodo` : runs C72 à 10–20,2 m, en laissant de côté la distance du run évalué ;
+- `one_m_loro` : runs C72 à 1 m, en laissant de côté le run évalué.
+
+Médiane sur les runs de la MAE du run (cs_de IFFT, runs du firmware) :
+
+| Distances | Étalonnage | 72 ch | 54 ch | 36 ch |
+|---|---|---|---|---|
+| 12 distances | aucun | 0,63 m | 0,62 m | 0,68 m |
+| 12 distances | `far_in` | 0,21 m | 0,26 m | 0,23 m |
+| 12 distances | `far_lodo` | 0,22 m | 0,26 m | 0,24 m |
+| 12 distances | `one_m_loro` | 0,21 m | 0,23 m | 0,26 m |
+| sans 5,0–5,2 m | aucun | 0,61 m | 0,61 m | 0,68 m |
+| sans 5,0–5,2 m | `far_in` | 0,18 m | 0,21 m | 0,21 m |
+| sans 5,0–5,2 m | `far_lodo` | 0,18 m | 0,22 m | 0,21 m |
+| sans 5,0–5,2 m | `one_m_loro` | 0,20 m | 0,22 m | 0,22 m |
+| 10–20,2 m seulement | `far_in` | 0,17 m | 0,17 m | 0,16 m |
+| 10–20,2 m seulement | `far_lodo` | 0,17 m | 0,18 m | 0,17 m |
+
+- Le décalage hors échantillon (`far_lodo`) va de 0,52 à 0,56 m, contre 0,53 m dans
+  l'échantillon. La MAE ne change pas de plus de 1 cm : l'optimisme de l'étalonnage à 10–20,2 m
+  est négligeable.
+- Un étalonnage à 1 m (décalage 0,71–0,75 m) donne des MAE plus grandes de 0 à 4 cm.
+- Sans étalonnage, la MAE est d'environ 0,6 m : le décalage constant domine l'erreur brute.
+
+**Runs de 5,0–5,2 m.** Ils changent les chiffres de quelques centimètres seulement. Sur les 12
+distances, la MAE médiane vaut 0,21 / 0,26 / 0,23 m (72/54/36), contre 0,18 / 0,21 / 0,21 m sans
+5,0–5,2 m.
+
+- Les runs C72 de 5,0–5,2 m sont tous du matin ou de midi. Il n'y a pas de reprise C72 l'après-midi
+  à ces distances.
+- Sur les mêmes procédures, garder 54 ou 36 canaux répartis sur toute la bande déplace la médiane
+  du run de **3 cm au plus, aussi à 5,0–5,2 m** (`paired_emulation.csv`). L'anomalie touche donc
+  toutes les configurations de la même façon : elle ne vient pas du nombre de canaux.
+
+**Durée.** Le modèle linéaire T(N) = 1,33 ms + 0,139 ms × N redonne les médianes mesurées
+(6,3 / 8,8 / 11,3 ms) à 0,03 ms près.
+
+- Énergie totale : E(N) = 140 µJ + 6,9 µJ × N donne 388 / 511 / 635 µJ. Les médianes mesurées
+  valent 377 / 524 / 623 µJ, soit un écart de 13 µJ au plus (2,5 %). La droite est un ajustement
+  sur les 112 runs ; les valeurs annoncées sont des médianes.
+- **Disponibilité des données du réflecteur** : la réception RAS commence toujours 16,6 ms après le
+  début du burst CS, au premier événement de connexion qui suit (intervalle de 20 ms). Elle finit
+  19,2 / 20,4 / 21,6 ms après le début du burst (36/54/72).
+  - Passer de 72 à 36 canaux raccourcit le burst de 5,0 ms (−44 %), mais ce délai de 2,4 ms
+    seulement (−11 %).
+  - Ce délai est une borne basse du temps avant le calcul de la distance. La latence de bout en
+    bout n'est pas mesurée.
+
 ### Interprétation (à confirmer)
 
 - **Dispersion** : la dispersion mesurée est dominée par l'IFFT de `cs_de`, qui saute entre cases de
