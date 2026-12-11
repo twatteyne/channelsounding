@@ -1,7 +1,7 @@
 # Comparaison avec la simulation (analyse à part, hors papier)
 
 Cette comparaison **n'entre pas dans le papier**. Elle sert à l'équipe à vérifier que les mesures du
-10/12/2026 sont cohérentes avec la simulation du protocole v2 (rapport « Simulation de votre
+10/12 et du 11/12/2026 sont cohérentes avec la simulation du protocole v2 (rapport « Simulation de votre
 protocole v2 », 7–8/12/2026). Les figures et le texte du papier sont décrits dans
 [README.md](README.md), étape 5.
 
@@ -45,12 +45,12 @@ Le tableau complet est dans [`results/simulation/sim_comparison.md`](results/sim
 
 | Accord | Désaccord |
 |---|---|
-| biais inchangé par la réduction 72 → 54 → 36 (< 3 cm contre < 1 cm) | dispersion dans un run : 0,14 m contre 0,03 m |
-| σ(36)/σ(72) ≈ 1,0 (1,02 contre 1,00–1,07) | RSSI 19 à 21 dB plus bas |
+| biais inchangé par la réduction 72 → 54 → 36 (< 2 cm contre < 1 cm) | dispersion dans un run : 0,14 m contre 0,03 m |
+| σ(36)/σ(72) ≈ 1,0 (1,00 contre 1,00–1,07) | RSSI 18 à 21 dB plus bas |
 | phase slope nulle à 36 canaux (100 % contre 100 %) | décalage brut 0,72 m (1 m) et 0,56 m (20 m), contre 0,93 et 0,86 m |
-| décalage C36-sb de l'IFFT : −1,37 m (−1,3 à −1,6 m) | anomalie à 5,0–5,2 m (le matin), absente de la simulation |
+| décalage C36-sb de l'IFFT : −1,46 m (−1,3 à −1,6 m) | anomalie à 5,2 m (les deux jours, RSSI plus bas de 9 dB), absente de la simulation |
 | économie d'énergie : 39 % à 36 canaux (42 %) | durée radio 11,3 ms contre 13,1 ms (C72) ; 139 µs/canal contre 170 µs/step |
-| triplet de 20 m : pas estimés 0,32 et 0,20 m (0,20 et 0,20 prévus) ; triplet de 5 m faussé par l'anomalie | phase slope de C54 1,6 fois plus bruitée (4 à 5 fois prévu) |
+| triplet de 20 m : pas estimés 0,32 et 0,20 m (0,20 et 0,20 prévus) ; triplet de 5 m (4,8 m le 10/12, 5,0–5,2 m le 11/12) faussé par l'anomalie de 5,2 m | phase slope de C54 1,7 fois plus bruitée (4 à 5 fois prévu) |
 | | procédures reçues 99,9 % (93 % imposé dans la simulation) |
 
 ## Interprétation (à confirmer)
@@ -71,7 +71,7 @@ Le tableau complet est dans [`results/simulation/sim_comparison.md`](results/sim
 
 ## Limites
 
-- La simulation ne reproduit peut-être pas le montage du 10/12 : les cartes y sont sur la tranche et
+- La simulation ne reproduit peut-être pas le montage des 10 et 11/12 : les cartes y sont sur la tranche et
   le sol est du béton au lieu du bitume.
 - Les valeurs de la simulation sont recopiées à la main depuis le rapport. Il faut les vérifier avec
   la colonne `section`.

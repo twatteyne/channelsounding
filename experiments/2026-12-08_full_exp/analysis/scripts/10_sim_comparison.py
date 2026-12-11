@@ -87,10 +87,10 @@ def main() -> None:
     p_if = pair[pair.estimator == "ifft"]
     for sub in ("C54", "C36"):
         x = p_if[p_if.subset == sub]
-        add(f"bias change {sub} - C72 (paired), IFFT", "same procedures, 40 C72 runs",
+        add(f"bias change {sub} - C72 (paired), IFFT", f"same procedures, {p_if.run.nunique()} C72 runs",
             "0.00 to 0.01 m", f"median {x.median_de.median():+.3f} m, max |.| {x.median_de.abs().max():.3f} m", "")
     x = p_if[p_if.subset == "C36"]
-    add("sigma ratio C36 / C72 (paired), IFFT", "40 C72 runs", "1.00 to 1.07",
+    add("sigma ratio C36 / C72 (paired), IFFT", f"{p_if.run.nunique()} C72 runs", "1.00 to 1.07",
         f"median {x.sd_ratio.median():.2f} (P10-P90 {x.sd_ratio.quantile(.1):.2f}-{x.sd_ratio.quantile(.9):.2f})", "")
     ps36 = proc[(proc.subset == "C36") & (proc.emulated == 0)].phase_slope_m
     add("cs_de phase slope = 0", "C36 firmware", "100 % of procedures",

@@ -7,9 +7,9 @@
 | within-run dispersion (robust sigma), LS slope | C72, 0 dBm | 0.03 m | 0.09 to 0.44 m (median 0.20) |  |
 | between-run sd of run medians, IFFT | C72, 0.8-2 m | 0.06 to 0.11 m (placements) | 0.00 to 0.11 m (consecutive runs) | simulated placements include set-up errors |
 | between-run sd of run medians, IFFT | C72, 10-20.2 m | 0.00 to 0.02 m | 0.02 to 0.05 m |  |
-| bias change C54 - C72 (paired), IFFT | same procedures, 40 C72 runs | 0.00 to 0.01 m | median +0.000 m, max |.| 0.013 m |  |
-| bias change C36 - C72 (paired), IFFT | same procedures, 40 C72 runs | 0.00 to 0.01 m | median +0.003 m, max |.| 0.016 m |  |
-| sigma ratio C36 / C72 (paired), IFFT | 40 C72 runs | 1.00 to 1.07 | median 1.00 (P10-P90 0.93-1.21) |  |
+| bias change C54 - C72 (paired), IFFT | same procedures, 44 C72 runs | 0.00 to 0.01 m | median +0.000 m, max |.| 0.013 m |  |
+| bias change C36 - C72 (paired), IFFT | same procedures, 44 C72 runs | 0.00 to 0.01 m | median +0.003 m, max |.| 0.016 m |  |
+| sigma ratio C36 / C72 (paired), IFFT | 44 C72 runs | 1.00 to 1.07 | median 1.00 (P10-P90 0.93-1.21) |  |
 | cs_de phase slope = 0 | C36 firmware | 100 % of procedures | 100 % of procedures |  |
 | phase slope sigma ratio C54 / C72 | paired | 4 to 5 | median 1.72 |  |
 | C36-sb shift, cs_de IFFT | paired | -1.6 to -1.3 m | median -1.46 m (-1.59 to -0.00 m) | cs_de artefact, not multipath |
