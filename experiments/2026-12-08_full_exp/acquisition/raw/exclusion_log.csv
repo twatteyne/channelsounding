@@ -1,0 +1,26 @@
+run,distance_m,n_channels,reason,sha256_init
+20261210-110440_d0500cm_c72_tx0_s1,5.0,72,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",17ca91b2bca4c4ce79232718b92ae8a483325025f2845bed2f1f06dad1715a8f
+20261210-110550_d0500cm_c72_tx0_s1,5.0,72,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",3e1a491e3da7ae675ae4c85fb24e47b5a8b679f9543db56acbfe7ca718e8cc64
+20261210-111201_d0500cm_c72_tx0_s1,5.0,72,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",fb0c84206ca0cdbbf065c8055bfa4ff8c4ce4c12928e9a8c369212bb9714750f
+20261210-111300_d0500cm_c54_tx0_s1,5.0,54,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",eaf3ccff23402cabc674f6c2c90caf95cd57db7565a45ea51c30b0d3b279598b
+20261210-111356_d0500cm_c54_tx0_s1,5.0,54,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",b4ac28df1dac926118ff95aaf351c1066c100303320c130dcd1af6834a9afee3
+20261210-111538_d0500cm_c72_tx0_s1,5.0,72,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",72182112ed232485ef51046cee053bdbacf1cdd4c91a47fb2c93be5e358d747a
+20261210-111815_d0500cm_c36_tx0_s1,5.0,36,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",b52437a30d1eaba9154754723945f768c7cd9fbd774d944d8367570643611dae
+20261210-111935_d0500cm_c36_tx0_s1,5.0,36,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",787598d0f9116969ff65f54e5344ab42c5d533f64eabf86287b396562df30c6c
+20261210-121137_d0500cm_c72_tx0_s1,5.0,72,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",00de0cee87dfe8035ae5a37a8dcba51bc88359b461c2168b9cd99cf2c7cb6650
+20261210-121354_d0520cm_c72_tx0_s1,5.2,72,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",2ca65733f4c7562b685e71d2d05e139e99653a12f0fc25ab19ba17a4564aa179
+20261210-121740_d0520cm_c72_tx0_s1,5.2,72,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",8d59a45c2745e12ccd014bbd8bb664b2e2b1466848e8712f9a962a8b2d4de4f4
+20261210-121846_d0520cm_c72_tx0_s1,5.2,72,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",c756315fc3d3bcdf907d737d7d2a566be2ef5c99a7f847856c9d0bcde5d3ccb1
+20261210-121949_d0520cm_c54_tx0_s1,5.2,54,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",c12807ca6e0e0af3fbf1c00a0ceca3a4b3dde05edc0c7ff28ea90870f396287f
+20261210-122106_d0520cm_c54_tx0_s1,5.2,54,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",13a448508fb243b837567bb2ed620aa4f584ec7bca9b36e864803779537cf283
+20261210-122201_d0520cm_c54_tx0_s1,5.2,54,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",5788f6e76c4cdc6a379c4c6ec6bf361eaed67562cdb05ccc4b6ac0bc9216513b
+20261210-122318_d0520cm_c36_tx0_s1,5.2,36,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",5bd126e749416d78b164ccaf4d75df92cdb4f1095dae497d6404bc92ab3d5e40
+20261210-122551_d0520cm_c36_tx0_s1,5.2,36,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",6992fb0ae70bc70eb254df03b9d4af8287bcabd1a61f12672fce17cffc8d02e0
+20261210-122653_d0520cm_c72_tx0_s1,5.2,72,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",52b54ebea2da01ac73cba93816b058d5af3f4160aa97f89bcdd4026dcc214d28
+20261210-140806_d0500cm_c36_tx0_s1,5.0,36,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",85acf21edd11ab5c21a2a45ddab6e643f83e9e84c859c510d5a10dc00572fda2
+20261210-140919_d0500cm_c54_tx0_s1,5.0,54,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",4630ffc7186b315ba2222f6e0780e1e97b4fa556431b882ab3570e2ac71985b3
+20261210-141104_d0520cm_c36_tx0_s1,5.2,36,"replaced by the session of 2026-12-11 (team decision, 2026-12-11)",31d7a7416aaec794fb6d1b0a590c486a51ef71b167d9ca46a79baf96374eeb92
+20261211-163923_d2000cm_c72_tx0_s1,20.0,72,"test run of 4.6 s (44 procedures < 150 kept per run); estimates ~6 m, not 20 m",0d6c2d3f4d8fd1a3081039cce04110f8d131ccc842924e06b377c501a769fc9e
+20261211-174541_d0520cm_c36_tx0_s1,5.2,36,"incident during the recording, run set aside by the team (2026-12-11); details to document",84a53e0b3615b4c379a0ca8637a3c7682379914bbe74c386d1e5b13381cb5e12
+20261211-174656_d0520cm_c36_tx0_s1,5.2,36,"incident during the recording, run set aside by the team (2026-12-11); details to document",9bf4e352046f4b607bd63342507fd3ed5683015ed4760b8d1a2584773a602e07
+20261211-174756_d0520cm_c36_tx0_s1,5.2,36,"incident during the recording, run set aside by the team (2026-12-11); details to document",9f4988382bb1685fc8d0e579651b9b1eaed55adcb20df2aca345c740e1f48a98
