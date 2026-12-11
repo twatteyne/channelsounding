@@ -15,6 +15,15 @@ Les chiffres viennent des fichiers eux-mêmes (`*_meta.json`, `manifest.csv`, li
 > complet, statut) ; celui d'`acq.py` est gardé dans `manifest_acq_original.csv`. Les noms et
 > l'inventaire ci-dessous sont **ceux d'avant la correction**.
 >
+> **Session du 11/12/2026 (16:40–17:56), même montage.** 42 runs à 4,9 / 5,0 / 5,1 / 5,2 m
+> (et un essai de 4,6 s) ont été ajoutés ici, sauvegardés d'abord dans `../raw_original_20261211/`.
+> Leurs lignes d'`acq.py` sont gardées dans `manifest_acq_20261211.csv`. Quatre runs enregistrés à
+> 5,2 m mais nommés 5,1 m ont été renommés (déclaration de l'équipe, `relabel_log.csv`). Les runs du
+> 10/12 à 5,0 et 5,2 m, remplacés par cette session, et les runs écartés sont rangés dans `autres/`
+> avec leur raison (`exclusion_log.csv`, [`01b_exclude.py`](../../analysis/scripts/01b_exclude.py)).
+> L'inventaire ci-dessous ne décrit que le 10/12 ; l'état à jour est dans `manifest.csv` et dans
+> [`analysis/README.md`](../../analysis/README.md).
+>
 > **Ne jamais modifier les fichiers à la main.** Toute correction passe par un script. Ce dossier
 > n'est **pas versionné** (1,7 Go), sauf ce README et les manifestes.
 
