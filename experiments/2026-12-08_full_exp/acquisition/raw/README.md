@@ -5,10 +5,18 @@ Ce dossier contient les sorties brutes de [`acq.py`](../acq.py) pour la journée
 Les chiffres viennent des fichiers eux-mêmes (`*_meta.json`, `manifest.csv`, lignes des logs), relus le
 10/12/2026. Ce qui n'est pas dans les fichiers est marqué **« non documenté »**.
 
-> **Données brutes : ne jamais modifier les fichiers.** Toute correction (étiquette fausse, procédures
-> à ignorer) se fait dans les scripts d'analyse. Ce dossier n'est **pas versionné** (1,7 Go). L'intégrité
-> se vérifie avec le `sha256` complet de
-> [`../../../2026-12-10_channels-energy-distance/data/manifest.csv`](../../../2026-12-10_channels-energy-distance/data/manifest.csv).
+> **Mise à jour du 11/12/2026 ([plan d'intervention](../../PLAN_intervention.md)).** Les fichiers
+> d'origine sont copiés, en lecture seule, dans `../raw_original_20261210/` (avec `SHA256SUMS`). Ce
+> dossier n'a reçu que des **corrections d'identité**, faites par
+> [`01_relabel.py`](../../analysis/scripts/01_relabel.py) et journalisées dans `relabel_log.csv` :
+> les 4 runs du §5.1 s'appellent maintenant `…_c72_…`, et le `meta.json` de `102231` dit `c36`.
+> Le contenu des `_init.txt`, `_lpm.txt` et `_lpm.csv` n'a pas changé. `manifest.csv` est régénéré
+> par [`02_manifest.py`](../../analysis/scripts/02_manifest.py) (une ligne par fichier, sha256
+> complet, statut) ; celui d'`acq.py` est gardé dans `manifest_acq_original.csv`. Les noms et
+> l'inventaire ci-dessous sont **ceux d'avant la correction**.
+>
+> **Ne jamais modifier les fichiers à la main.** Toute correction passe par un script. Ce dossier
+> n'est **pas versionné** (1,7 Go), sauf ce README et les manifestes.
 
 ## 1. En bref
 
