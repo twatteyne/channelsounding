@@ -234,23 +234,27 @@ entre colonnes incluent l'effet de l'heure. L'effet propre du nombre de canaux e
 
 ![Énergie et durée](results/figures/fig_s2_energy_time.png)
 
+Toutes les énergies et tous les courants de S2 sont ceux de **l'initiateur** : le LPM01A n'alimentait
+que lui. La consommation du réflecteur n'est pas mesurée ; elle ne peut pas être déduite de ces
+données (le réflecteur émet aussi ses tons et envoie ses résultats, son profil est différent).
+
 - Burst CS de l'initiateur : **6,3 / 8,8 / 11,3 ms** (36/54/72), soit 0,139 ms par canal.
 - Énergie totale par procédure (initiateur, toute la période de 100 ms) : **0,377 / 0,524 /
   0,623 mJ**, E = 140 µJ + 6,9 µJ × N. Économie par rapport à 72 canaux : **16 %** (54) et **39 %**
   (36).
-- **Découpage par phase** (`energy_phases_summary.csv`, médiane des runs ; énergie au-dessus du
-  plancher de repos, sauf la ligne « repos ») :
+- **Découpage par phase de l'énergie de l'initiateur** (`energy_phases_summary.csv`, médiane des
+  runs ; énergie au-dessus du plancher de repos, sauf la ligne « repos ») :
 
-  | µJ par procédure | 36 ch | 54 ch | 72 ch | par canal |
+  | µJ par procédure, initiateur | 36 ch | 54 ch | 72 ch | par canal |
   |---|---|---|---|---|
   | burst CS (échange de tons) | 54 | 77 | 100 | 1,3 µJ |
-  | transfert RAS (données du réflecteur) | 25 | 36 | 47 | 0,6 µJ |
+  | transfert RAS (réception des données du réflecteur) | 25 | 36 | 47 | 0,6 µJ |
   | événements de connexion (4 par période) | 13 | 11 | 8 | — |
-  | **échange initiateur–réflecteur** (somme) | **92** | **124** | **156** | 1,8 µJ |
+  | **part de l'initiateur dans l'échange** (somme) | **92** | **124** | **156** | 1,8 µJ |
   | console série (250000 bauds) | 211 | 306 | 391 | 4,9 µJ |
   | repos (plancher 0,36–0,49 mA) + reste | 76 | 98 | 80 | — |
 
-  L'échange initiateur–réflecteur ne pèse que **24–25 %** de l'énergie totale ; la console en pèse
+  L'échange avec le réflecteur ne pèse que **24–25 %** de l'énergie de l'initiateur ; la console en pèse
   **56–63 %**. Sans la console ni le repos, l'économie par rapport à 72 canaux est de **21 %** (54) et
   **41 %** (36) pour l'échange, et de **23 %** et **46 %** pour le burst CS seul.
 - **Contrôle de la console** : la durée du plateau console calculée à partir des octets imprimés par
@@ -280,8 +284,8 @@ entre colonnes incluent l'effet de l'heure. L'effet propre du nombre de canaux e
 - **Énergie** : la console de journalisation est le premier poste (56–63 %) ; c'est un coût du
   banc de mesure, pas du ranging. Elle croît aussi avec N (une ligne I/Q par canal), ce qui gonfle
   la pente de l'énergie totale (6,9 µJ par canal contre 1,8 µJ pour l'échange). Le chiffre à
-  retenir pour le papier est l'énergie d'échange : 92 / 124 / 156 µJ par procédure, avec une part fixe
-  d'environ 27 µJ (connexion, mise en route) et 1,8 µJ par canal.
+  retenir pour le papier est l'énergie d'échange **côté initiateur** : 92 / 124 / 156 µJ par
+  procédure, avec une part fixe d'environ 27 µJ (connexion, mise en route) et 1,8 µJ par canal.
 - **Second burst (~21–26 ms)** : il démarre sur l'événement de connexion qui suit la procédure et
   sa durée croît avec N (2,7 / 3,8 / 5,0 ms) : c'est compatible avec le transfert RAS des données
   du réflecteur, sans preuve directe (pas de trace radio).
