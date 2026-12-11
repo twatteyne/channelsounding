@@ -4,7 +4,7 @@
 The label `c<N>` of a file name was typed by hand. The real number of channels is read in the log
 (tones per procedure after the last MODE line, common.detected_channels). When they differ, the
 4 files of the run are renamed and their meta.json (stem, variant, manifest_rows[].file/variant)
-is updated. Every operation is appended to acquisition/raw/relabel_log.csv.
+is updated. Step 1b: every meta.json is then aligned with its file name. Every operation is appended to acquisition/raw/relabel_log.csv.
 
 Only identities change: the content of _init.txt, _lpm.txt and _lpm.csv is never touched.
 Idempotent: a second pass finds nothing to do. `--check` only reports (non-zero exit if work left).
@@ -72,11 +72,31 @@ def relabel(check: bool) -> list[dict]:
     return ops
 
 
+def align_metas(check: bool) -> list[dict]:
+    """Step 1b: a run renamed by hand after acquisition (102231: c54 -> c36) kept the old
+    stem/variant in its meta.json. Align every meta.json with its file name."""
+    ops = []
+    for stem in stems():
+        path = RAW / f"{stem}_meta.json"
+        meta = load_meta(stem)
+        old_variant = meta.get("variant")
+        if not meta_fix(meta, stem):
+            continue
+        before = sha256(path)
+        if not check:
+            write_meta(path, meta)
+        ops.append({"old_name": path.name, "new_name": path.name,
+                    "reason": f"meta.json said {old_variant}, aligned with file name",
+                    "sha256_before": before, "sha256_after": "" if check else sha256(path)})
+    return ops
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="report only, change nothing")
     args = ap.parse_args()
     ops = relabel(args.check)
+    ops += align_metas(args.check)
     for op in ops:
         print(f"{'TODO' if args.check else 'done'}: {op['old_name']} -> {op['new_name']}")
     if ops and not args.check:
