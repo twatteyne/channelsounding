@@ -20,7 +20,7 @@ analysis/run_all.sh      # Python : ~/.pyenv/versions/3.13.9/bin/python (variabl
 | 4c–4e | `scripts/06_trim.py` | `acquisition/trimmed/<stem>_init.txt`, `<stem>_lpm.csv`, `manifest.csv` (hors git sauf le manifeste) |
 | 5a | `scripts/07_procedures.py` | `results/procedures.csv` (hors git, 3,5 Mo) : distance par procédure, 3 estimateurs, sous-ensembles émulés |
 | 5b | `scripts/08_run_metrics.py` | `results/run_metrics.csv`, `cell_metrics.csv`, `paired_emulation.csv`, `calibration.csv` |
-| 5c | `scripts/09_energy_profile.py` | `results/energy_runs.csv`, `energy_profile_mean.csv`, `energy_fit.csv` |
+| 5c | `scripts/09_energy_profile.py` | `results/energy_runs.csv`, `energy_profile_mean.csv`, `energy_fit.csv`, `energy_phases.csv`, `energy_phases_summary.csv` |
 | 5d | `scripts/fig_main_*.py`, `fig_s*.py` | `results/figures/*.pdf`, `*.png` (figures du papier) |
 | annexe | `scripts/10_sim_comparison.py`, `fig_sim_comparison.py` | `results/simulation/` : comparaison avec la simulation, **hors papier** ([SIMULATION.md](SIMULATION.md)) |
 
@@ -175,7 +175,7 @@ Ces valeurs sont cohérentes avec l'analyse du 10/12 (0,38 ; 0,53 ; 0,63 mJ).
 | **P-A** | Erreur vs distance, 72/54/36 canaux, un point par run | Q1 et Q2 : la réduction des canaux dégrade-t-elle la précision, à quelle distance ? | **oui** (principale) |
 | P-B | Compromis précision–énergie–durée : P90 de l'erreur vs énergie par procédure, un point par N | coût et bénéfice de la réduction | non (les éléments sont dans S1 et S2) |
 | **S1** | Réduction appariée : CDF de e(C) − e(72) et rapport σ(C)/σ(72) vs √(72/N) | « pas de dégradation » ? H1 et H3 | **oui** |
-| **S2** | Profil de courant d'une procédure et énergie par procédure vs N | gain d'énergie et de durée radio, part fixe (H4) | **oui** |
+| **S2** | Profil de courant d'une procédure et énergie par phase (échange, console, repos) vs N | gain d'énergie et de durée radio, part de l'échange (H4) | **oui** |
 | **S3** | RSSI et dispersion vs distance | d'où vient la dispersion dans un run ; anomalie de 5,0–5,2 m | **oui** |
 | S4 | Sensibilité des triplets (Δd estimé vs +0,20 m) | résolution en déplacement | non (chiffres dans `results/simulation/sim_comparison.md`) |
 | S5 | Comparaison des estimateurs (IFFT, LS slope, phase slope), biais et σ par distance | quel estimateur rapporter | non (chiffres ci-dessous) |
@@ -235,12 +235,33 @@ entre colonnes incluent l'effet de l'heure. L'effet propre du nombre de canaux e
 ![Énergie et durée](results/figures/fig_s2_energy_time.png)
 
 - Burst CS de l'initiateur : **6,3 / 8,8 / 11,3 ms** (36/54/72), soit 0,139 ms par canal.
-- Énergie par procédure (initiateur, console comprise) : **0,377 / 0,524 / 0,623 mJ**, ajustement
-  E = 140 µJ + 6,9 µJ × N ; la part fixe vaut 22 % de C72. Économie par rapport à 72 canaux :
-  **16 %** (54) et **39 %** (36). Burst CS seul : 1,6 µJ par canal, proportionnel à N.
-- Le profil montre trois phases : burst CS (5–16 ms), un second burst ~21–26 ms dont la durée
-  croît avec N (probablement le transfert RAS des résultats du réflecteur, à confirmer), puis le
-  plateau ~3 mA de la console série, qui occupe presque toute la période à 72 canaux.
+- Énergie totale par procédure (initiateur, toute la période de 100 ms) : **0,377 / 0,524 /
+  0,623 mJ**, E = 140 µJ + 6,9 µJ × N. Économie par rapport à 72 canaux : **16 %** (54) et **39 %**
+  (36).
+- **Découpage par phase** (`energy_phases_summary.csv`, médiane des runs ; énergie au-dessus du
+  plancher de repos, sauf la ligne « repos ») :
+
+  | µJ par procédure | 36 ch | 54 ch | 72 ch | par canal |
+  |---|---|---|---|---|
+  | burst CS (échange de tons) | 54 | 77 | 100 | 1,3 µJ |
+  | transfert RAS (données du réflecteur) | 25 | 36 | 47 | 0,6 µJ |
+  | événements de connexion (4 par période) | 13 | 11 | 8 | — |
+  | **échange initiateur–réflecteur** (somme) | **92** | **124** | **156** | 1,8 µJ |
+  | console série (250000 bauds) | 211 | 306 | 391 | 4,9 µJ |
+  | repos (plancher 0,36–0,49 mA) + reste | 76 | 98 | 80 | — |
+
+  L'échange initiateur–réflecteur ne pèse que **24–25 %** de l'énergie totale ; la console en pèse
+  **56–63 %**. Sans la console ni le repos, l'économie par rapport à 72 canaux est de **21 %** (54) et
+  **41 %** (36) pour l'échange, et de **23 %** et **46 %** pour le burst CS seul.
+- **Contrôle de la console** : la durée du plateau console calculée à partir des octets imprimés par
+  procédure (1074 / 1541 / 2003 octets, 10 bits par octet à 250000 bauds) vaut 43,0 / 61,6 / 80,1 ms ;
+  le plateau mesuré vaut 43,4 / 62,5 ms (36/54). À 72 canaux, la console déborde sur le burst CS
+  suivant (~1,7 ms) : ce débordement est retiré du burst CS et compté dans la console.
+- **Runs exclus du découpage** : 6 runs C72 sur 40 (121740, 121846, 122653, 125450, 125540, 131411)
+  ont une console en retard (elle ne finit pas avant la procédure suivante, plancher > 0,8 mA). Leurs
+  phases ne sont pas séparables ; ils restent dans l'énergie totale. Ce sont aussi des runs avec
+  beaucoup de lignes I/Q récupérées à l'étape 4b (7 à 42 par run, contre 2 en moyenne pour les
+  autres) : la console saturée entrelace ses lignes.
 
 **S3** — `results/figures/fig_s3_rssi_dispersion.pdf`
 
@@ -256,9 +277,16 @@ entre colonnes incluent l'effet de l'heure. L'effet propre du nombre de canaux e
 - **Dispersion** : la dispersion mesurée est dominée par l'IFFT de `cs_de`, qui saute entre cases de
   0,29 m, et par des procédures aberrantes (σ classique ≫ σ robuste). La LS slope n'est pas meilleure
   ici.
-- **Énergie** : la valeur absolue inclut la console (environ 70 % de l'énergie à 72 canaux
-  d'après le découpage de l'analyse du 10/12, non refait ici) : sans console, l'économie
-  serait plus forte.
+- **Énergie** : la console de journalisation est le premier poste (56–63 %) ; c'est un coût du
+  banc de mesure, pas du ranging. Elle croît aussi avec N (une ligne I/Q par canal), ce qui gonfle
+  la pente de l'énergie totale (6,9 µJ par canal contre 1,8 µJ pour l'échange). Le chiffre à
+  retenir pour le papier est l'énergie d'échange : 92 / 124 / 156 µJ par procédure, avec une part fixe
+  d'environ 27 µJ (connexion, mise en route) et 1,8 µJ par canal.
+- **Second burst (~21–26 ms)** : il démarre sur l'événement de connexion qui suit la procédure et
+  sa durée croît avec N (2,7 / 3,8 / 5,0 ms) : c'est compatible avec le transfert RAS des données
+  du réflecteur, sans preuve directe (pas de trace radio).
+- **Plancher de repos** : 0,36 mA à 36 canaux et 0,49 mA à 54 canaux, stable dans la journée ;
+  la cause de cet écart n'est pas connue.
 
 ### Limites
 
@@ -267,4 +295,6 @@ entre colonnes incluent l'effet de l'heure. L'effet propre du nombre de canaux e
   matin et l'après-midi.
 - Étalonnage évalué sur les mêmes données à 10–20,2 m.
 - Énergie de l'initiateur seul, console active, synchronisation logicielle (fenêtres justes en durée).
+- Découpage par phase fait par seuils sur le profil moyen (0,1 ms) : les frontières des phases et le
+  débordement de la console à 72 canaux sont des estimations ; le réflecteur n'est pas mesuré.
 - Vérité terrain, orientation et lieu non documentés (formulaire en attente).
