@@ -4,7 +4,7 @@
 (a) Initiator RSSI (median of each run, firmware runs, all configurations).
 (b) Within-run dispersion of the cs_de IFFT (robust sigma of each run); dotted: half of an IFFT
     bin (0.146 m). Measurements only (the simulation is compared in fig_sim_comparison.py).
-Open markers: repeats of 13:58-14:13. A robust sigma of 0 (the IFFT stays on one bin for more
+Open markers: repeats (2026-12-10 13:58-14:13; 5.2 m on 2026-12-11 17:53-17:56). A robust sigma of 0 (the IFFT stays on one bin for more
 than half of the procedures) is drawn at the bottom of the axis (FLOOR). Output: results/figures/fig_s3_rssi_dispersion.pdf/.png
 """
 from __future__ import annotations
@@ -13,10 +13,10 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from common import RESULTS
+from common import DISTANCES_CM, RESULTS
 from figstyle import COLUMN_IN, REF_COLOR, STYLE, save
 
-DIST = [0.8, 1.0, 1.2, 2.0, 4.8, 5.0, 5.2, 10.0, 15.0, 19.8, 20.0, 20.2]
+DIST = [d / 100 for d in DISTANCES_CM]       # 14 distances, 4.9-5.2 m from 2026-12-11
 POS = {d: k for k, d in enumerate(DIST)}
 DODGE = {"C72": -0.22, "C54": 0.0, "C36": 0.22}
 BIN_M = 299_792_458.0 / (2 * 512 * 1e6)
@@ -30,7 +30,7 @@ def main() -> None:
     fig, (a, b) = plt.subplots(2, 1, figsize=(COLUMN_IN, 3.9), sharex=True,
                                gridspec_kw={"hspace": 0.3})
     for ax in (a, b):
-        ax.axvspan(POS[5.0] - 0.45, POS[5.2] + 0.45, color="#f2f2f2", zorder=0, lw=0)
+        ax.axvspan(POS[4.9] - 0.45, POS[5.2] + 0.45, color="#f2f2f2", zorder=0, lw=0)
     for sub in ("C72", "C54", "C36"):
         color, marker, label = STYLE[sub]
         r = runs[runs.subset == sub]
