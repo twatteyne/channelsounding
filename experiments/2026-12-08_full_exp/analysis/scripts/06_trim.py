@@ -123,7 +123,7 @@ def check(rows: list[dict], n_keep: int) -> None:
 
 def main() -> None:
     n_keep = int(next(l for l in (RESULTS / "N_choice.txt").read_text().splitlines()
-                      if l.startswith("N = ")).rsplit("=", 1)[1])
+                      if l.startswith("N = ")).split()[2])
     runs = [r for r in read_csv(RAW / "manifest.csv") if r["role"] == "init" and r["status"] == "ok"]
     rows = [trim_run(r, n_keep) for r in runs]
     write_csv(TRIMMED / "manifest.csv", rows)

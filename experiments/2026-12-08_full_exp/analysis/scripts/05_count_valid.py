@@ -8,7 +8,8 @@ so a procedure that lost a tone that way is invalid.
 
 For each usable run: number of valid procedures, longest block of consecutive valid procedures
 in the file (and its counter gaps), causes of invalidity. Then N = 5 * floor(min / 5) over all
-usable runs, with the constraint N >= N_MIN (plan §3).
+usable runs, with the constraint N >= N_MIN (plan §3). The team fixed N = N_TARGET (150) on
+2026-12-11; it must be a multiple of 5 within [N_MIN, 5 * floor(min / 5)].
 Writes analysis/results/valid_procedures.csv and analysis/results/N_choice.txt.
 """
 from __future__ import annotations
@@ -19,6 +20,7 @@ from common import RAW, RESULTS, load_meta, log_day, longest_valid_run, read_csv
     validate, write_csv
 
 N_MIN = 100
+N_TARGET = 150          # team decision of 2026-12-11 (None: N = 5 * floor(min / 5))
 
 
 def run_stats(r: dict) -> dict:
@@ -56,12 +58,15 @@ def main() -> None:
     write_csv(RESULTS / "valid_procedures.csv", rows)
 
     mn = min(rows, key=lambda x: x["longest_block"])
-    n_choice = 5 * (mn["longest_block"] // 5)
+    n_max = 5 * (mn["longest_block"] // 5)
+    n_choice = n_max if N_TARGET is None else N_TARGET
+    assert n_choice % 5 == 0 and N_MIN <= n_choice <= n_max, (n_choice, n_max)
     below = sorted((x for x in rows if x["longest_block"] < N_MIN), key=lambda x: x["longest_block"])
     lines = [
         f"usable runs: {len(rows)}",
         f"min longest block of consecutive valid procedures: {mn['longest_block']} ({mn['run']})",
-        f"N = 5 * floor(min / 5) = {n_choice}",
+        f"5 * floor(min / 5) = {n_max} (upper bound)",
+        f"N = {n_choice}" + (" (fixed by the team, N_TARGET)" if N_TARGET is not None else ""),
         f"constraint N >= {N_MIN}: {'OK' if n_choice >= N_MIN else 'NOT MET'}",
         f"runs with longest block < {N_MIN}: {len(below)}",
     ] + [f"  {x['run']}  block {x['longest_block']}  valid {x['n_valid']}/{x['n_after_mode']}"
