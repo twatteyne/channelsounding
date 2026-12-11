@@ -4,6 +4,8 @@ acquisition/raw/*
 !acquisition/raw/README.md
 !acquisition/raw/manifest.csv
 !acquisition/raw/manifest_acq_original.csv
+!acquisition/raw/manifest_acq_20261211.csv
+!acquisition/raw/exclusion_log.csv
 !acquisition/raw/relabel_log.csv
 acquisition/trimmed/*
 !acquisition/trimmed/manifest.csv
