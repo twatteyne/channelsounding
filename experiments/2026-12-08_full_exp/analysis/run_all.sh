@@ -16,3 +16,4 @@ PY="${PY:-$HOME/.pyenv/versions/3.13.9/bin/python}"
 "$PY" 08_run_metrics.py          # step 5b: run/cell metrics, calibration, paired emulation
 "$PY" 09_energy_profile.py       # step 5c: folded current profile, burst duration, energy fits
 "$PY" 10_sim_comparison.py       # step 5d: measurement vs simulation
+"$PY" fig_main_error_distance.py  # main figure
