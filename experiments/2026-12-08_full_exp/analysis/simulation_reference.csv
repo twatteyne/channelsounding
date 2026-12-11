@@ -1,0 +1,50 @@
+item,condition,value,value_max,unit,section
+raw_offset_ifft,C72 d=1.0 m,0.93,,m,1.1
+raw_offset_ifft,C72 d=20.0 m,0.86,,m,2.1 (h=1.30 m)
+bias_cal1m_ifft,C72 d=0.8 m,-0.11,,m,1.1
+bias_cal1m_ifft,C72 d=1.0 m,0.00,,m,1.1
+bias_cal1m_ifft,C72 d=1.2 m,-0.03,,m,1.1
+bias_cal1m_ifft,C72 d=2.0 m,-0.18,,m,1.1
+bias_cal1m_ifft,C72 d=4.8 m,-0.16,,m,1.1
+bias_cal1m_ifft,C72 d=5.0 m,-0.13,,m,1.1
+bias_cal1m_ifft,C72 d=5.2 m,-0.10,,m,1.1
+bias_cal1m_ifft,C72 d=10.0 m,-0.11,,m,1.1
+bias_cal1m_ifft,C72 d=15.0 m,-0.15,,m,1.1
+bias_cal1m_ifft,C72 d=19.8 m,-0.07,,m,1.1
+bias_cal1m_ifft,C72 d=20.0 m,-0.07,,m,1.1
+bias_cal1m_ifft,C72 d=20.2 m,-0.07,,m,1.1
+between_sd_ifft,C72 d=0.8 m,0.08,,m,1.1
+between_sd_ifft,C72 d=1.0 m,0.06,,m,1.1
+between_sd_ifft,C72 d=1.2 m,0.11,,m,1.1
+between_sd_ifft,C72 d=2.0 m,0.10,,m,1.1
+between_sd_ifft,C72 d=4.8 m,0.00,,m,1.1
+between_sd_ifft,C72 d=5.0 m,0.01,,m,1.1
+between_sd_ifft,C72 d=5.2 m,0.00,,m,1.1
+between_sd_ifft,C72 d=10.0 m,0.01,,m,1.1
+between_sd_ifft,C72 d=15.0 m,0.02,,m,1.1
+between_sd_ifft,C72 d=19.8 m,0.00,,m,1.1
+between_sd_ifft,C72 d=20.0 m,0.00,,m,1.1
+between_sd_ifft,C72 d=20.2 m,0.00,,m,1.1
+within_sd,all distances 0 dBm,0.03,,m,1.1
+sd_ratio_c36_c72,0 dBm all distances,1.00,1.07,ratio,1.3
+bias_change_c54_c36,vs C72 all distances,0.00,0.01,m,1.3
+phase_slope_zero_c36,share of procedures,1.00,,fraction,1.3
+phase_slope_sd_ratio_c54_c72,,4,5,ratio,1.3
+c36sb_ifft_shift,vs C72,-1.6,-1.3,m,1.4
+c36sb_slope_shift,vs C72,-0.07,0.14,m,1.4
+c36sb_slope_sd_ratio,vs C72,1.33,,ratio,1.4
+rssi,d=1.0 m,-26,,dBm,1.5
+rssi,d=5.0 m,-41,,dBm,1.5
+rssi,d=10.0 m,-47,,dBm,1.5
+rssi,d=20.0 m,-50,,dBm,1.5
+triplet_delta,19.8/20.0/20.2 m,0.20,0.20,m,1.2
+triplet_delta,4.8/5.0/5.2 m,0.23,0.23,m,1.2
+triplet_delta,0.8/1.0/1.2 m,0.31,0.17,m,1.2
+t_air,C36,7.0,,ms,1.7
+t_air,C54,10.0,,ms,1.7
+t_air,C72,13.1,,ms,1.7
+t_air_per_mode2_step,,0.170,,ms,1.7
+energy_gain_vs_c72,C54,0.21,,fraction,1.7 (reflector; Schex et al. 2026)
+energy_gain_vs_c72,C36,0.42,,fraction,1.7 (reflector; Schex et al. 2026)
+energy_fixed_share,C72,0.16,,fraction,1.7 (reflector; Schex et al. 2026)
+success_rate,0 dBm above threshold,0.93,,fraction,1.5 (imposed: measured loss on lab DKs)
