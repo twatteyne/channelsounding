@@ -21,8 +21,8 @@ analysis/run_all.sh      # Python : ~/.pyenv/versions/3.13.9/bin/python (variabl
 | 5a | `scripts/07_procedures.py` | `results/procedures.csv` (hors git, 3,5 Mo) : distance par procédure, 3 estimateurs, sous-ensembles émulés |
 | 5b | `scripts/08_run_metrics.py` | `results/run_metrics.csv`, `cell_metrics.csv`, `paired_emulation.csv`, `calibration.csv` |
 | 5c | `scripts/09_energy_profile.py` | `results/energy_runs.csv`, `energy_profile_mean.csv`, `energy_fit.csv` |
-| 5d | `scripts/10_sim_comparison.py` | `results/sim_comparison.csv`, `sim_comparison.md` (référence : `simulation_reference.csv`) |
-| 5e | `scripts/fig_*.py` | `results/figures/*.pdf`, `*.png` |
+| 5d | `scripts/fig_main_*.py`, `fig_s*.py` | `results/figures/*.pdf`, `*.png` (figures du papier) |
+| annexe | `scripts/10_sim_comparison.py`, `fig_sim_comparison.py` | `results/simulation/` : comparaison avec la simulation, **hors papier** ([SIMULATION.md](SIMULATION.md)) |
 
 `scripts/common.py` contient la lecture stricte des logs et la règle de validité d'une procédure.
 
@@ -163,10 +163,8 @@ Ces valeurs sont cohérentes avec l'analyse du 10/12 (0,38 ; 0,53 ; 0,63 mJ).
   plus C54, C36 et C36-sb (36 canaux les plus bas, 38 MHz) **sur les mêmes procédures** : la
   comparaison appariée isole l'effet des canaux de celui de l'heure et du placement.
 - **Unité statistique : le run** (150 procédures corrélées). Un point par run = sa médiane.
-- **Étalonnage** : décalage constant estimé sur les runs C72 à 10–20,2 m (recommandé par la
-  simulation : insensible à la hauteur) = **0,53 m** pour l'IFFT ; il est **évalué sur les mêmes
-  données** à 10–20,2 m (optimiste à ces distances). Le décalage à 1 m (0,72 m) sert à comparer à
-  la simulation.
+- **Étalonnage** : décalage constant estimé sur les runs C72 à 10–20,2 m = **0,53 m** pour
+  l'IFFT ; il est **évalué sur les mêmes données** à 10–20,2 m (optimiste à ces distances).
 - **Dispersion** : σ robuste (1,4826 × MAD) dans un run, car l'IFFT de `cs_de` rend des valeurs
   posées sur des cases de 0,293 m (c / 2·512 MHz) et des valeurs aberrantes.
 
@@ -174,17 +172,20 @@ Ces valeurs sont cohérentes avec l'analyse du 10/12 (0,38 ; 0,53 ; 0,63 mJ).
 
 | | Figure | Question | Produite |
 |---|---|---|---|
-| **P-A** | Erreur vs distance, 72/54/36 canaux, un point par run + simulation | Q1 et Q2 : la réduction des canaux dégrade-t-elle la précision, à quelle distance ? | **oui** (principale) |
+| **P-A** | Erreur vs distance, 72/54/36 canaux, un point par run | Q1 et Q2 : la réduction des canaux dégrade-t-elle la précision, à quelle distance ? | **oui** (principale) |
 | P-B | Compromis précision–énergie–durée : P90 de l'erreur vs énergie par procédure, un point par N | coût et bénéfice de la réduction | non (les éléments sont dans S1 et S2) |
 | **S1** | Réduction appariée : CDF de e(C) − e(72) et rapport σ(C)/σ(72) vs √(72/N) | « pas de dégradation » ? H1 et H3 | **oui** |
 | **S2** | Profil de courant d'une procédure et énergie par procédure vs N | gain d'énergie et de durée radio, part fixe (H4) | **oui** |
-| **S3** | RSSI et dispersion vs distance, avec la simulation | pourquoi la dispersion dépasse la simulation ; anomalie de 5,0–5,2 m | **oui** |
-| S4 | Sensibilité des triplets (Δd estimé vs +0,20 m) | résolution en déplacement | non (chiffres dans `sim_comparison.md`) |
+| **S3** | RSSI et dispersion vs distance | d'où vient la dispersion dans un run ; anomalie de 5,0–5,2 m | **oui** |
+| S4 | Sensibilité des triplets (Δd estimé vs +0,20 m) | résolution en déplacement | non (chiffres dans `results/simulation/sim_comparison.md`) |
 | S5 | Comparaison des estimateurs (IFFT, LS slope, phase slope), biais et σ par distance | quel estimateur rapporter | non (chiffres ci-dessous) |
 
 Sélection pour le papier (1 principale + 3 secondaires) : **P-A, S1, S2, S3**. Chaque figure répond à
 une question différente : précision vs distance (P-A), effet propre du nombre de canaux (S1), coût
-(S2), limites de la mesure et lien avec la simulation (S3).
+(S2), limites de la mesure (S3).
+
+La comparaison avec la simulation **n'entre pas dans le papier** : c'est une analyse à part,
+décrite dans [SIMULATION.md](SIMULATION.md). Aucune figure du papier ne montre la simulation.
 
 ### Résultats
 
@@ -222,11 +223,11 @@ entre colonnes incluent l'effet de l'heure. L'effet propre du nombre de canaux e
 - Sur les mêmes procédures (40 runs C72), garder 54 ou 36 canaux **sur toute la bande** déplace la
   médiane de run de moins de **3 cm** (médiane 0,0 cm) et ne change pas la dispersion :
   σ(36)/σ(72) = **1,02** (IFFT), 1,00 (LS slope), loin de √2 = 1,41. La dispersion n'est donc pas
-  limitée par le bruit de chaque ton (H1 rejetée à 0 dBm, comme prévu par la simulation).
+  limitée par le bruit de chaque ton (H1 rejetée à 0 dBm).
 - Le test d'équivalence formel (TOST, marge 5 cm) n'a pas été fait ; les 40 runs sont tous à moins
   de 3 cm.
 - **Sous-bande de 36 canaux (38 MHz)** : l'IFFT de `cs_de` est décalée de **−1,37 m** (médiane) :
-  artefact de l'estimateur prévu par la simulation (−1,3 à −1,6 m). Avec la LS slope, le décalage est
+  artefact de l'estimateur. Avec la LS slope, le décalage est
   de +0,02 m mais σ augmente de 32 %. La bande compte, pas le nombre de canaux.
 
 **S2** — `results/figures/fig_s2_energy_time.pdf`
@@ -245,41 +246,19 @@ entre colonnes incluent l'effet de l'heure. L'effet propre du nombre de canaux e
 
 ![RSSI et dispersion](results/figures/fig_s3_rssi_dispersion.png)
 
-- RSSI mesuré **~20 dB sous la simulation** à toutes les distances (−47 contre −26 dBm à 1 m) ; il
-  est plat de 10 à 20 m (−66 à −71 dBm).
+- RSSI de l'initiateur : −47 dBm à 1 m, puis plat de 10 à 20 m (−66 à −71 dBm).
 - σ robuste dans un run : 0 à 0,43 m hors 5,0–5,2 m (médiane 0,14 m), souvent proche d'une
-  demi-case IFFT (0,146 m), contre **3 cm** en simulation. Un σ robuste nul signifie que l'IFFT
+  demi-case IFFT (0,146 m). Un σ robuste nul signifie que l'IFFT
   reste sur la même case pour plus de la moitié des procédures.
-
-### Comparaison avec la simulation
-
-Tableau complet : [`results/sim_comparison.md`](results/sim_comparison.md) (30 éléments).
-
-| Accord | Désaccord |
-|---|---|
-| biais inchangé par la réduction 72 → 54 → 36 (< 3 cm contre < 1 cm) | dispersion dans un run : 0,14 m contre 0,03 m |
-| σ(36)/σ(72) ≈ 1,0 (1,02 contre 1,00–1,07) | RSSI 19 à 21 dB plus bas |
-| phase slope nulle à 36 canaux (100 % contre 100 %) | décalage brut 0,72 m (1 m) et 0,56 m (20 m), contre 0,93 et 0,86 m |
-| décalage C36-sb de l'IFFT : −1,37 m (−1,3 à −1,6 m) | anomalie à 5,0–5,2 m (le matin) que la simulation n'a pas |
-| économie d'énergie : 39 % à 36 canaux (42 %) | durée radio 11,3 ms contre 13,1 ms (C72) ; 139 µs/canal contre 170 µs/step |
-| triplet de 20 m : pas estimés 0,32 et 0,20 m (0,20 et 0,20 prévus) ; triplet de 5 m faussé par l’nomalie | phase slope de C54 1,6 fois plus bruitée (4 à 5 fois prévu) |
-| | procédures reçues 99,9 % (93 % imposé dans la simulation) |
 
 ### Interprétation (à confirmer)
 
-- **Orientation** : la simulation prévoit qu'une carte à plat face à une carte sur la tranche perd 20
-  à 30 dB. Un RSSI 20 dB plus bas partout est compatible avec une orientation différente de celle
-  simulée (ou avec des pertes d'antenne, de câble ou de support). Le formulaire (§4, orientation) doit
-  trancher avant toute conclusion.
 - **Dispersion** : la dispersion mesurée est dominée par l'IFFT de `cs_de`, qui saute entre cases de
   0,29 m, et par des procédures aberrantes (σ classique ≫ σ robuste). La LS slope n'est pas meilleure
-  ici. La simulation (σ = 3 cm) ne reproduit pas ce comportement.
-- **Durée radio** : 139 µs par canal est proche de la valeur sans créneau d'extension de tonalité
-  (130 µs, simulation §1.7) : c'est le cas que la simulation demandait de signaler. Le seuil de 4 mA
-  et la consommation propre de l'initiateur rendent cette mesure indicative.
-- **Énergie** : l'économie relative est proche de la prédiction, mais la valeur absolue inclut la
-  console (environ 70 % de l'énergie à 72 canaux d'après le découpage de l'analyse du 10/12, non
-  refait ici) : sans console, l'économie serait plus forte.
+  ici.
+- **Énergie** : la valeur absolue inclut la console (environ 70 % de l'énergie à 72 canaux
+  d'après le découpage de l'analyse du 10/12, non refait ici) : sans console, l'économie
+  serait plus forte.
 
 ### Limites
 
@@ -289,5 +268,3 @@ Tableau complet : [`results/sim_comparison.md`](results/sim_comparison.md) (30 �
 - Étalonnage évalué sur les mêmes données à 10–20,2 m.
 - Énergie de l'initiateur seul, console active, synchronisation logicielle (fenêtres justes en durée).
 - Vérité terrain, orientation et lieu non documentés (formulaire en attente).
-- Comparaison avec une simulation dont le montage (cartes sur la tranche, béton à la place du bitume)
-  n'est peut-être pas celui du 10/12.
