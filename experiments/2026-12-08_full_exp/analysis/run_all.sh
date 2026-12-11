@@ -18,3 +18,4 @@ PY="${PY:-$HOME/.pyenv/versions/3.13.9/bin/python}"
 "$PY" 10_sim_comparison.py       # step 5d: measurement vs simulation
 "$PY" fig_main_error_distance.py  # main figure
 "$PY" fig_s1_channel_reduction.py # secondary figure 1
+"$PY" fig_s2_energy_time.py       # secondary figure 2
