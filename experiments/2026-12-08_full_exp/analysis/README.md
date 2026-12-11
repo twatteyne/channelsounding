@@ -1,6 +1,7 @@
 # Nettoyage et découpe des données du 10/12/2026
 
-Ce dossier applique le [plan d'intervention](../PLAN_intervention.md), étapes 0 à 4. Toutes les
+Ce dossier applique le [plan d'intervention](../PLAN_intervention.md), étapes 0 à 4 (l'étape 3 est
+le [formulaire](../FORMULAIRE_session_20261210.md) ; l'étape 5, analyses et figures, n'est pas faite). Toutes les
 opérations sont faites par des scripts rejouables et idempotents. Pour tout régénérer :
 
 ```bash
@@ -13,6 +14,9 @@ analysis/run_all.sh      # Python : ~/.pyenv/versions/3.13.9/bin/python (variabl
 | 1a, 1b | `scripts/01_relabel.py` | renomme les runs mal étiquetés, aligne les `meta.json` ; journal `acquisition/raw/relabel_log.csv` |
 | 1c | `scripts/02_manifest.py` | `acquisition/raw/manifest.csv` régénéré (ancien : `manifest_acq_original.csv`) |
 | 2 | `scripts/03_completeness.py` | `results/completeness.csv`, `results/completeness.md` |
+| 4a | `scripts/04_list_premode.py` | `results/premode_procedures.csv` |
+| 4b | `scripts/05_count_valid.py` | `results/valid_procedures.csv`, `results/N_choice.txt` |
+| 4c–4e | `scripts/06_trim.py` | `acquisition/trimmed/<stem>_init.txt`, `<stem>_lpm.csv`, `manifest.csv` (hors git sauf le manifeste) |
 
 `scripts/common.py` contient la lecture stricte des logs et la règle de validité d'une procédure.
 
@@ -61,3 +65,80 @@ Grille : 12 distances × 3 configurations × 3 runs visés. Nombre de runs **exp
 **36 cases sur 36 complètes** (≥ 3 runs exploitables), 112 runs exploitables. Aucune nouvelle mesure
 n'est nécessaire. Les runs supprimés connus (ancien manifeste) sont listés par case dans
 `results/completeness.csv`.
+
+## Étape 4 — Découpe en N procédures et fenêtre d'énergie
+
+### Procédures avant le changement de canaux (4a)
+
+29 runs exploitables commencent par une ligne `MODE` (choix des canaux par bouton). Les 639
+procédures qui la précèdent (4 à 73 par run, surtout à 72 tons) sont exclues. Le plan annonçait
+« jusqu'à 10 par run » : c'est en fait jusqu'à 73 (run `103022`, bouton appuyé 7 s après le départ).
+
+### Procédure valide et lignes récupérées (4b)
+
+Une procédure est valide si elle a exactement N_canaux lignes I/Q, de canaux distincts et
+appartenant à la carte, après la dernière ligne `MODE` (protocole §7.2).
+
+L'entrelacement `printk` / `LOG_INF` produit deux artefacts **de l'hôte**, où la ligne I/Q est
+intacte. Ils sont reconnus par une règle stricte (`common.py`) :
+
+| Artefact | Exemple | Règle |
+|---|---|---|
+| I/Q collée derrière un morceau du message de distance | `12:54:52:188 -> I: Latest distance es0;0;42;0;129;-204;114;170` | le préfixe est une sous-chaîne du message `I: Latest distance estimates on antenna path 0: ifft: X, phase_slope: Y meters` (nombres mis à part) et il est suivi de 8 champs I/Q complets |
+| I/Q sans horodatage | ligne `0;0;22;0;166;217;184;149` après `… -> meters` | ligne I/Q complète ; elle prend l'heure de la ligne précédente |
+
+413 lignes I/Q sont récupérées sur les 112 runs. Sans cette récupération, le plus long bloc de
+procédures valides consécutives tombait à 19 dans un run qui en a 300 (run `125450`, 44 procédures
+à 71 tons réparties dans tout le run), ce qui rendait impossible N ≥ 100. Il reste 68 procédures
+invalides : 48 sont la première procédure du run ou la première après `MODE` (partielles), et 20
+sont réellement incomplètes (il manque un ton, sans ligne récupérable).
+
+**N = 5 · ⌊min / 5⌋ = 170**, avec min = 171, plus long bloc consécutif du run
+`130631_d2000cm_c72`. La contrainte N ≥ 100 est respectée, et les 112 runs sont gardés.
+
+### Découpe (4c–4e)
+
+- **Procédures gardées** : le premier bloc de 170 procédures valides consécutives dont la procédure
+  précédente est postérieure à la dernière ligne `MODE`. Ce choix permet de toujours définir `t0`
+  par une ligne `PWR` (112 runs sur 112 ; la règle de secours « 1ʳᵉ I/Q − 50 ms » n'est pas utilisée).
+- **`trimmed/<stem>_init.txt`** : les lignes d'origine, copiées octet pour octet, de la 1ʳᵉ ligne
+  I/Q de la 1ʳᵉ procédure gardée jusqu'à la dernière ligne avant la procédure suivante (`Latest`
+  et `Nb steps` compris). Les lignes récupérées y restent telles quelles : il faut les relire avec
+  `common.read_log`. Après découpe, chaque fichier est relu : il contient 170 procédures, toutes
+  valides, avec les mêmes compteurs.
+- **Fenêtre d'énergie** : `t0` est l'heure de la ligne `PWR` de la procédure qui précède la
+  première gardée, `t1` celle de la ligne `PWR` de la dernière gardée, et `t_s = heure − start_wall`.
+  On a `E = V · Σ I · Δt` (1,8 V, 10 kHz).
+- **Énergie par procédure** : E divisé par le nombre de procédures **émises** dans la fenêtre
+  (écart des compteurs). Dans 6 runs, l'hôte a perdu 1 à 7 procédures (trous de compteur) que la
+  radio a quand même faites. `energy_per_kept_procedure_mj` (E / 170) est aussi donné.
+
+Vérifications (`06_trim.py`) :
+
+| Contrôle | Résultat |
+|---|---|
+| procédures par run | 170, toutes valides à la relecture, 112 runs |
+| durée de la fenêtre / (procédures émises × 100 ms) | 0,997 à 1,003 (aucun run hors ±5 %) |
+| fichiers de `raw/` | sha256 identiques au manifeste (468 fichiers) |
+| idempotence | deux passages donnent le même `trimmed/manifest.csv` |
+
+Énergie de l'initiateur par procédure (médiane sur les runs, `trimmed/manifest.csv`) :
+
+| Canaux | Runs | Énergie / procédure | σ entre runs | Courant moyen |
+|---|---|---|---|---|
+| 36 | 36 | 0,377 mJ | 0,008 mJ | 2,09 mA |
+| 54 | 36 | 0,524 mJ | 0,011 mJ | 2,91 mA |
+| 72 | 40 | 0,623 mJ | 0,015 mJ | 3,47 mA |
+
+Ces valeurs sont cohérentes avec l'analyse du 10/12 (0,38 ; 0,53 ; 0,63 mJ).
+
+### Limites
+
+- **Heure des lignes** : c'est l'heure d'arrivée au PC (latence UART + USB). Ce décalage est presque
+  constant, donc la **durée** de la fenêtre est juste (rapport à 0,3 % près), mais son **début** n'est
+  connu qu'à quelques ms ou dizaines de ms près. La fenêtre n'est pas alignée procédure par procédure.
+- **Console comprise** : l'énergie mesurée inclut la sortie console à 250 000 bauds, dont le volume
+  est proportionnel au nombre de canaux. Ce n'est pas l'énergie du Channel Sounding seul.
+- **Une seule carte** : le LPM01A mesurait l'initiateur seulement (raw/README.md §2), à 1,8 V.
+- **Règle de récupération** : elle a été établie sur les artefacts observés dans ces fichiers. Un
+  autre firmware ou une autre console peut produire d'autres découpes.
