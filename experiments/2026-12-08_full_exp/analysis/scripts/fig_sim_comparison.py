@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Separate analysis (not in the paper): measurements of 2026-12-10 vs simulation of protocol v2.
+"""Separate analysis (not in the paper): measurements of 2026-12-10 and -11 vs simulation of protocol v2.
 
 (a) Error vs distance, 72 channels, cs_de IFFT: run medians after the far calibration (dots),
     their mean (line), and the simulated bias after 1 m calibration shifted by its mean over

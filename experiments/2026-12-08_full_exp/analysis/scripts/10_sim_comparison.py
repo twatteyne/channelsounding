@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Step 5d: compare the measurements of 2026-12-10 with the simulation of protocol v2.
+"""Step 5d: compare the measurements of 2026-12-10 and 2026-12-11 with the simulation of protocol v2.
 
 Simulation values: analysis/simulation_reference.csv, typed from the report « Simulation de votre
 protocole v2 » (7-8 Dec 2026, Wasmiot simulator, cards on edge at 1.30 m, asphalt approximated by
@@ -62,7 +62,7 @@ def main() -> None:
     b["d"] = b.condition.str.extract(r"d=([\d.]+)").astype(float)
     meas = c72.median_e_cal_1m.reindex(b.d.values).values
     diff = meas - b.value.values
-    add("bias after 1 m calibration, IFFT", "C72, 12 distances",
+    add("bias after 1 m calibration, IFFT", "C72, the 12 simulated distances",
         f"{b.value.min():+.2f} to {b.value.max():+.2f} m",
         f"{np.nanmin(meas):+.2f} to {np.nanmax(meas):+.2f} m",
         f"measured - simulated: median {np.nanmedian(diff):+.2f} m; "
@@ -136,7 +136,7 @@ def main() -> None:
     m = pd.read_csv(RAW / "manifest.csv")
     m = m[(m.role == "init") & (m.status == "ok")]
     span = (m.last_counter - m.first_counter + 1).sum()
-    add("procedures received", "0 dBm, 112 runs", "93 % (imposed)",
+    add("procedures received", f"0 dBm, {len(m)} runs", "93 % (imposed)",
         f"{m.n_pwr_lines.sum() / span * 100:.1f} % of emitted", "")
 
     res = pd.DataFrame(out)

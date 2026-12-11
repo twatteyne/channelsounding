@@ -2,7 +2,7 @@
 |---|---|---|---|---|
 | raw offset, cs_de IFFT | C72, 1.0 m | 0.93 m | 0.72 m | depends on the ground-truth reference points |
 | raw offset, cs_de IFFT | C72, 20.0 m | 0.86 m | 0.56 m |  |
-| bias after 1 m calibration, IFFT | C72, 12 distances | -0.18 to +0.00 m | -0.60 to +0.16 m | measured - simulated: median +0.00 m; outside +/-0.2 m at 4.8, 5, 5.2, 19.8 m |
+| bias after 1 m calibration, IFFT | C72, the 12 simulated distances | -0.18 to +0.00 m | -0.60 to +0.16 m | measured - simulated: median +0.00 m; outside +/-0.2 m at 4.8, 5, 5.2, 19.8 m |
 | within-run dispersion (robust sigma), IFFT | C72, 0 dBm | 0.03 m | 0.08 to 0.77 m (median 0.14) | per-procedure IFFT values sit on the 0.293 m bins of the 512-point IFFT |
 | within-run dispersion (robust sigma), LS slope | C72, 0 dBm | 0.03 m | 0.09 to 0.44 m (median 0.20) |  |
 | between-run sd of run medians, IFFT | C72, 0.8-2 m | 0.06 to 0.11 m (placements) | 0.00 to 0.11 m (consecutive runs) | simulated placements include set-up errors |
@@ -29,4 +29,4 @@
 | energy saving vs C72 | C54 | 21 % | 16 % | sim: reflector (Schex et al.); measured: initiator + console |
 | energy saving vs C72 | C36 | 42 % | 39 % | sim: reflector (Schex et al.); measured: initiator + console |
 | fixed share of the energy per procedure | C72 | 16 % | 22 % | intercept of the linear fit |
-| procedures received | 0 dBm, 112 runs | 93 % (imposed) | 99.9 % of emitted |  |
+| procedures received | 0 dBm, 129 runs | 93 % (imposed) | 99.9 % of emitted |  |

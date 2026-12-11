@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild everything derived from acquisition/raw/ of 2026-12-10, in order.
+# Rebuild everything derived from acquisition/raw/ (sessions of 2026-12-10 and 2026-12-11), in order.
 # Stops at the first error. Never source the NCS toolchain in this shell.
 set -euo pipefail
 cd "$(dirname "$0")/scripts"
@@ -7,6 +7,7 @@ PY="${PY:-$HOME/.pyenv/versions/3.13.9/bin/python}"
 
 ./00_backup.sh                  # verify the untouched copy
 "$PY" 01_relabel.py --check     # labels and meta.json must already be fixed (control only)
+"$PY" 01b_exclude.py --check    # excluded runs must already be in raw/autres/ (control only)
 "$PY" 02_manifest.py            # acquisition/raw/manifest.csv
 "$PY" 03_completeness.py > ../results/completeness.md   # step 2
 "$PY" 04_list_premode.py         # step 4a
