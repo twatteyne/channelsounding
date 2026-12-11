@@ -1,0 +1,5 @@
+usable runs: 112
+min longest block of consecutive valid procedures: 171 (20261210-130631_d2000cm_c72_tx0_s1)
+N = 5 * floor(min / 5) = 170
+constraint N >= 100: OK
+runs with longest block < 100: 0

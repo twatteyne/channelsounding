@@ -1,7 +1,10 @@
 """Shared helpers for the 2026-12-10 data cleanup scripts.
 
 Strict parsing of ras_initiator consoles (commit 07a2c9d): a line is kept only if it matches
-one of the formats exactly; lines cut by printk/LOG interleaving are ignored.
+one of the formats exactly; lines cut by printk/LOG interleaving are ignored, with two exceptions,
+both caused by the printk of an I/Q line inside the LOG_INF of the distance: an I/Q line glued
+behind a fragment of the `I: Latest distance estimates...` message (recover_glued_iq), and a
+complete I/Q line that lost its host time prefix (given the time of the previous line).
 """
 from __future__ import annotations
 
@@ -45,6 +48,23 @@ LATEST_RE = re.compile(
     r"phase_slope: (-?\d+\.\d+) meters$")
 STEPS_RE = re.compile(r"^Nb steps reported (\d+)$")
 
+# I/Q line glued at the end of a fragment of the Latest message, e.g.
+#   "I: Latest distance es0;0;42;0;129;-204;114;170"  or  "timates on antenna 0;1;9;0;5;-7;3;2"
+GLUED_RE = re.compile(r"^(.*[^\d;-])(\d;\d;\d+;\d;-?\d+;-?\d+;-?\d+;-?\d+)$")
+_NUMBER = re.compile(r"\d+\.?\d*")
+_LATEST_TEMPLATE = _NUMBER.sub(
+    "N", "I: Latest distance estimates on antenna path 0: ifft: 0.0, phase_slope: 0.0 meters")
+
+
+def recover_glued_iq(body: str) -> re.Match | None:
+    """I/Q match of a line made of a fragment of the Latest message followed by a complete I/Q
+    line, or None. The fragment must be a substring of the Latest message (numbers aside), and
+    the I/Q part must be 8 complete fields starting right after a non-numeric character."""
+    m = GLUED_RE.match(body)
+    if not m or _NUMBER.sub("N", m[1]) not in _LATEST_TEMPLATE:
+        return None
+    return IQ_RE.match(m[2])
+
 
 @dataclass
 class Procedure:
@@ -67,6 +87,7 @@ class Log:
     procedures: list[Procedure] = field(default_factory=list)
     mode_lines: list[tuple[int, int]] = field(default_factory=list)   # (line no, n_channels)
     n_unparsed: int = 0
+    n_recovered_iq: int = 0
 
 
 def sha256(path: Path) -> str:
@@ -98,6 +119,7 @@ def read_log(path: Path, day: datetime) -> Log:
     raw_lines = path.read_text(errors="replace").splitlines()
     times: list[datetime | None] = []
     bodies: list[str] = []
+    n_unstamped = 0
     for ln in raw_lines:
         m = LINE_RE.match(ln)
         if m:
@@ -105,10 +127,16 @@ def read_log(path: Path, day: datetime) -> Log:
             times.append(day.replace(hour=int(h), minute=int(mi), second=int(s),
                                      microsecond=int(ms) * 1000))
             bodies.append(body)
+        elif IQ_RE.match(ln.strip()) and times and times[-1] is not None:
+            # complete I/Q line that lost its "HH:MM:SS:mmm -> " prefix (the previous line ended
+            # with a fragment of the Latest message): recovered, time of the previous line
+            times.append(times[-1])
+            bodies.append(ln.strip())
+            n_unstamped += 1
         else:
             times.append(None)
             bodies.append("")
-    log = Log(lines=raw_lines, times=times)
+    log = Log(lines=raw_lines, times=times, n_recovered_iq=n_unstamped)
     for i, b in enumerate(bodies):
         mm = MODE_RE.match(b)
         if mm:
@@ -121,6 +149,9 @@ def read_log(path: Path, day: datetime) -> Log:
             log.n_unparsed += 1
             continue
         m = IQ_RE.match(b)
+        if not m:
+            m = recover_glued_iq(b)
+            log.n_recovered_iq += m is not None
         if m:
             block.append((i, int(m[3])))
             continue

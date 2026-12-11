@@ -10,3 +10,4 @@ PY="${PY:-$HOME/.pyenv/versions/3.13.9/bin/python}"
 "$PY" 02_manifest.py            # acquisition/raw/manifest.csv
 "$PY" 03_completeness.py > ../results/completeness.md   # step 2
 "$PY" 04_list_premode.py         # step 4a
+"$PY" 05_count_valid.py          # step 4b: N
