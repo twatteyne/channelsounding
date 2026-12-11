@@ -371,7 +371,8 @@ Médiane sur les runs de la MAE du run (cs_de IFFT, runs du firmware) :
 - Le décalage hors échantillon (`far_lodo`) va de 0,52 à 0,56 m, contre 0,53 m dans
   l'échantillon. La MAE ne change pas de plus de 1 cm : l'optimisme de l'étalonnage à 10–20,2 m
   est négligeable.
-- Un étalonnage à 1 m (décalage 0,71–0,75 m) donne des MAE plus grandes de 0 à 4 cm.
+- Un étalonnage à 1 m (décalage 0,71–0,75 m) change la MAE de −3 à +6 cm ; il est moins bon à
+  10–20,2 m (+4 à +6 cm), où il n'a pas été estimé.
 - Sans étalonnage, la MAE est d'environ 0,6 m : le décalage constant domine l'erreur brute.
 
 **Runs de 5,0–5,2 m.** Ils changent les chiffres de quelques centimètres seulement. Sur les 12
