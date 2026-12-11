@@ -32,6 +32,7 @@ analysis/run_all.sh      # Python : ~/.pyenv/versions/3.13.9/bin/python (variabl
 | 5b | `scripts/08_run_metrics.py` | `results/run_metrics.csv`, `cell_metrics.csv`, `paired_emulation.csv`, `calibration.csv` |
 | 5c | `scripts/09_energy_profile.py` | `results/energy_runs.csv`, `energy_profile_mean.csv`, `energy_fit.csv`, `energy_phases.csv`, `energy_phases_summary.csv` |
 | 5e | `scripts/11_robustness.py` | `results/robustness*.{csv,md}` : étalonnage, session du 11/12, modèle T(N) |
+| 5f | `scripts/12_superres.py` | `results/superres*.{csv,md}` : estimateurs de Wieme et al. (FFT, MUSIC, MVDR), contrôle de robustesse |
 | 5d | `scripts/fig_main_*.py`, `fig_s*.py` | `results/figures/*.pdf`, `*.png` (figures du papier) |
 | annexe | `scripts/10_sim_comparison.py`, `fig_sim_comparison.py` | `results/simulation/` : comparaison avec la simulation, **hors papier** ([SIMULATION.md](SIMULATION.md)) |
 
@@ -426,11 +427,75 @@ répartis sur toute la bande déplace la médiane du run de **1,6 cm au plus**
   - Ce délai est une borne basse du temps avant le calcul de la distance. La latence de bout en
     bout n'est pas mesurée.
 
+### Estimateurs de Wieme et al. : FFT, MUSIC, MVDR (`12_superres.py`)
+
+**Question.** Les conclusions (réduction des canaux sans effet, dispersion, biais) tiennent-elles
+avec les estimateurs de Wieme et al. ? C'est un contrôle de robustesse, pas un résultat principal :
+la puce calcule l'IFFT de `cs_de`, et MUSIC demande une décomposition en valeurs propres par
+procédure.
+
+**Méthode.**
+
+- Estimateurs : FFT à 4096 points (pic le plus haut), MUSIC (4 trajets, premier pic à −6 dB du
+  maximum), MUSIC + OWCR (3 trajets), MVDR. Code : `scripts/superres_estimators.py`, copie mot pour
+  mot de `xiao_analyse/xiao_cs.py`.
+- Réglages **fixés avant de voir les résultats** : ceux de la reproduction de Wieme, avec un seul
+  changement. La plage de recherche `dmax` passe de 12 m (8 m pour OWCR) à **25 m** ; sinon 15 à
+  20,2 m sont hors d'atteinte. Aucune estimation ne tombe au bord (`share_at_dmax` = 0).
+- Mêmes procédures, sous-ensembles, étalonnage (`far_in`, par estimateur) et métriques que les
+  étapes 5b et 5e.
+- MUSIC et MVDR cherchent sur une grille de 5 cm. Leurs médianes et σ robustes sont donc arrondis à
+  5 cm. En appariement, un écart « 0 » veut dire < 5 cm.
+- Ils demandent aussi une grille de fréquences régulière : les canaux manquants sont interpolés
+  (trou 23–25 dans tous les cas, un canal sur quatre en C54).
+
+**Précision, runs du firmware** (médiane sur les runs, `superres_accuracy.csv`) :
+
+| Estimateur | décalage | MAE 72 / 54 / 36 | P90 72 / 54 / 36 | σ robuste (médiane, 72) | procédures à > 1 m (72) |
+|---|---|---|---|---|---|
+| cs_de IFFT | 0,53 m | 0,18 / 0,22 / 0,21 m | 0,34 / 0,39 / 0,36 m | 0,15 m | 2,4 % |
+| LS slope | 0,54 m | 0,22 / 0,29 / 0,24 m | 0,38 / 0,53 / 0,41 m | 0,16 m | 4,5 % |
+| FFT 4096 | 0,53 m | 0,19 / 0,21 / 0,22 m | 0,36 / 0,39 / 0,39 m | 0,16 m | 1,1 % |
+| MUSIC | 0,55 m | 0,20 / 0,30 / 0,25 m | 0,40 / 0,40 / 0,40 m | 0,15 m | 1,2 % |
+| MUSIC + OWCR | 0,56 m | 0,21 / 0,29 / 0,23 m | 0,39 / 0,54 / 0,40 m | 0,15 m | 2,9 % |
+| MVDR | 0,55 m | 0,18 / 0,21 / 0,21 m | 0,36 / 0,40 / 0,38 m | 0,15 m | 0,8 % |
+
+**Réduction appariée** (31 runs C72, `superres_paired.csv`) :
+
+- C54 et C36 sur toute la bande : décalage de la médiane du run **nul à la résolution de chaque
+  estimateur** (MUSIC, OWCR, MVDR : < 5 cm dans les 31 runs ; FFT 4096 : 3,7 cm au plus, une case).
+  σ(C)/σ(72) médian = 1,00 pour les quatre.
+- Sous-bande C36-sb : MUSIC, OWCR et MVDR sont décalés de −0,05 à −0,15 m (médiane), avec σ plus
+  grand de 33 à 50 %. À 20 m, MUSIC décroche sur 2 runs sur 4 (−12,7 et −14,0 m) : 4 trajets sur
+  38 MHz créent de faux pics. Le décalage de −1,46 m de l'IFFT de `cs_de` n'apparaît avec aucun autre
+  estimateur.
+
+**Lecture.**
+
+- **La conclusion principale tient** : avec les six estimateurs, garder 36 canaux sur toute la
+  bande ne change ni la médiane ni la dispersion.
+- **Pas de gain de précision** : MVDR égale l'IFFT de `cs_de` (MAE 0,18 m à 72 canaux), MUSIC fait
+  un peu moins bien (0,20 m). C'est cohérent avec Wieme et al. en extérieur et en ligne de vue.
+- **Moins de valeurs aberrantes** avec FFT 4096, MUSIC et MVDR (0,8 à 1,2 % des procédures à plus
+  de 1 m, contre 2,4 % pour `cs_de`).
+- **La dispersion ne vient pas des cases de l'IFFT.** Des estimateurs sans case de 0,29 m (LS slope,
+  FFT 4096 avec des cases de 3,7 cm, MUSIC et MVDR sur une grille de 5 cm) ont la même dispersion
+  dans un run, environ 0,15 m. Cela contredit l'interprétation précédente (« dominée par
+  l'estimateur »). Comme elle ne change pas non plus avec le nombre de canaux, elle vient d'une
+  erreur **commune à tous les canaux d'une procédure**. La source n'est pas identifiée.
+- **Le biais à courte distance est plus grand avec les autres estimateurs.** Moyenne des médianes
+  C72 après étalonnage : à 2,0 m, +0,35 à +0,40 m (contre +0,10 m pour `cs_de`) ; à 5,0 m, +0,52 à
+  +0,55 m (contre +0,31 m). Tous les estimateurs sauf `cs_de` s'accordent. `cs_de` est plus bas à
+  ces deux distances, sans doute parce que son estimation est posée sur des cases de 0,29 m. Au-delà
+  de 10 m, tous sont à ±0,11 m.
+
 ### Interprétation (à confirmer)
 
-- **Dispersion** : la dispersion mesurée est dominée par l'IFFT de `cs_de`, qui saute entre cases de
-  0,29 m, et par des procédures aberrantes (σ classique ≫ σ robuste). La LS slope n'est pas meilleure
-  ici.
+- **Dispersion** : environ 0,15 m dans un run, avec les six estimateurs, y compris ceux qui n'ont
+  pas de cases de 0,29 m (étape 5f). Elle ne vient donc pas de l'IFFT de `cs_de`. Elle ne change pas
+  avec le nombre de canaux, donc elle ne vient pas non plus du bruit de chaque ton : c'est une erreur
+  commune aux canaux d'une procédure, de source inconnue. S'y ajoutent des procédures aberrantes
+  (σ classique ≫ σ robuste).
 - **Énergie** : la console de journalisation est le premier poste (56–62 %) ; c'est un coût du
   banc de mesure, pas du ranging. Elle croît aussi avec N (une ligne I/Q par canal), ce qui gonfle
   la pente de l'énergie totale (6,8 µJ par canal contre 1,8 µJ pour l'échange). Le chiffre à
