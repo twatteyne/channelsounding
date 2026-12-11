@@ -37,7 +37,7 @@ plt.rcParams.update({
 
 def save(fig, name: str) -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
-    for ext in ("pdf", "png"):
-        fig.savefig(FIGURES / f"{name}.{ext}")
+    fig.savefig(FIGURES / f"{name}.pdf", metadata={"CreationDate": None})   # reproducible bytes
+    fig.savefig(FIGURES / f"{name}.png")
     plt.close(fig)
     print(f"figure: {FIGURES / name}.pdf/.png")
