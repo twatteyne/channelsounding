@@ -3,9 +3,10 @@
 
 (a) Mean current over one 100 ms procedure period (median over the runs of each configuration,
     profiles aligned on the start of the CS burst), with the phases found by 09_energy_profile.py.
-(b) Energy per procedure split into phases (median over the runs, runs with a console backlog
-    left out): initiator-reflector exchange (CS burst, RAS transfer, connection events, each above
-    the idle floor), console output, idle floor and rest. Right: exchange energy and its share.
+(b) Initiator energy per procedure split into phases (median over the runs, runs with a console
+    backlog left out): the initiator's share of the exchange with the reflector (CS burst, RAS
+    transfer, connection events, each above the idle floor), console output, idle floor and rest.
+    The reflector was not measured. Right: exchange energy and its share.
 Measurements only (the simulation is compared in fig_sim_comparison.py).
 Output: results/figures/fig_s2_energy_time.pdf/.png
 """
@@ -66,8 +67,8 @@ def main() -> None:
     b.set_yticklabels([f"{n} ch" for n in ys])
     b.set_xlim(0, 0.8)
     b.set_ylim(-0.5, 3.4)
-    b.set_xlabel("Energy per procedure (mJ); segment values in µJ")
-    b.set_title("(b) energy per procedure by phase", loc="left")
+    b.set_xlabel("Initiator energy per procedure (mJ); segments in µJ")
+    b.set_title("(b) initiator energy per procedure by phase", loc="left")
     b.grid(axis="y", visible=False)
     b.legend(loc="upper left", ncol=5, bbox_to_anchor=(-0.02, 1.0), handlelength=0.9,
              columnspacing=0.5, handletextpad=0.3, fontsize=5.5)

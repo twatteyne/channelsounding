@@ -10,12 +10,14 @@ Per run: radio-burst duration (extent of the cluster of samples above THRESH_MA,
 than 1 ms apart merged; same with 5 mA for sensitivity), energy of the burst, energy of the whole period (= energy per procedure, trimmed/manifest.csv).
 Linear fits over the runs: E_proc = a + b * N_channels and T_burst = a + b * N_channels.
 
-Phases of one procedure period (phases(), per run, on the aligned profile, energies in mJ):
+Phases of one procedure period (phases(), per run, on the aligned profile, energies in mJ).
+All currents and energies are those of the INITIATOR (the LPM01A powered the initiator only);
+the reflector's consumption is not measured:
 - idle floor: median current between 1 ms after the CS burst and 19.5 ms (no radio, no console);
   e_idle = floor current over the whole period;
-- cs: CS burst (initiator-reflector tone exchange), current above the floor;
+- cs: CS burst (initiator side of the tone exchange with the reflector), current above the floor;
 - ras: from the connection event after the burst (~21.6 ms) to the end of the > 4 mA cluster
-  that follows it: transfer of the reflector's step data (RAS), above the floor;
+  that follows it: reception by the initiator of the reflector's step data (RAS), above the floor;
 - conn: the other 4 connection events of the period (every 20 ms, ~1.6/41.6/61.6/81.6 ms after
   alignment), window [-2.0, +0.7] ms around the peak (the CPU wake-up ~1.7 ms before is included),
   current above the local baseline (median of the bins just before and after the window);
