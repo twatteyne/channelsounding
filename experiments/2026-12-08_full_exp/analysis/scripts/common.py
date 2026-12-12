@@ -201,6 +201,11 @@ def detected_channels(log: Log) -> int | None:
     return max(counts, key=counts.get) if counts else None
 
 
+def run_start(stem: str, folder: Path = RAW) -> datetime:
+    """Start time of a run, read in its meta file (does not rely on the run name)."""
+    return datetime.fromisoformat(load_meta(stem, folder)["start_wall"])
+
+
 def log_day(meta: dict) -> datetime:
     return datetime.fromisoformat(meta["start_wall"]).replace(hour=0, minute=0, second=0,
                                                                microsecond=0)

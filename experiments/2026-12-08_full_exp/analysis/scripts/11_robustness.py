@@ -24,7 +24,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from common import RESULTS
+from common import RESULTS, run_start
 
 FAR = (10.0, 15.0, 19.8, 20.0, 20.2)
 ZONE = (5.0,)      # session of 2026-12-11
@@ -61,8 +61,10 @@ def offsets_for(run_meds: pd.DataFrame, est: str) -> pd.DataFrame:
 def main() -> None:
     p = pd.read_csv(RESULTS / "procedures.csv")
     p = p[p.emulated == 0]
-    p["start"] = p.run.str[9:15]
-    p["late"] = ((p.run.str[:8] == "20261211") & (p.start >= "175000")).astype(int)
+    t0 = {r: run_start(r) for r in p.run.unique()}          # from the meta file, not the run name
+    p["start"] = p.run.map(lambda r: t0[r].strftime("%H%M%S"))
+    p["late"] = (p.run.map(lambda r: t0[r].strftime("%Y%m%d")).eq("20261211")
+                 & (p.start >= "175000")).astype(int)
     long = []
     for est in ESTIMATORS:
         x = p[["run", "late", "distance_m", "subset", "counter"]].copy()

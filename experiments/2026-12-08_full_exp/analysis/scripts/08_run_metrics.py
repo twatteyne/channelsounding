@@ -18,7 +18,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from common import RESULTS
+from common import RESULTS, run_start
 
 ESTIMATORS = ["ifft", "slope", "phase_slope"]
 FAR = (10.0, 15.0, 19.8, 20.0, 20.2)
@@ -31,8 +31,9 @@ def robust_sd(x: pd.Series) -> float:
 
 def load() -> pd.DataFrame:
     d = pd.read_csv(RESULTS / "procedures.csv")
-    d["start"] = d["run"].str[9:15]
-    d["session"] = d["run"].str[:8]                           # 20261210 or 20261211
+    t0 = {r: run_start(r) for r in d["run"].unique()}       # from the meta file, not the run name
+    d["start"] = d["run"].map(lambda r: t0[r].strftime("%H%M%S"))
+    d["session"] = d["run"].map(lambda r: t0[r].strftime("%Y%m%d"))   # 20261210 or 20261211
     # repeats recorded later in the same session: 2026-12-10 13:58-14:13 (the 2026-12-11 rule matched
     # the 5.2 m runs of 17:53-17:56, now left out of the analysis: it selects nothing)
     d["repeat_pm"] = (((d["session"] == "20261210") & (d["start"] >= "135800"))
